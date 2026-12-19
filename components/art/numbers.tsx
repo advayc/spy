@@ -57,8 +57,8 @@ export function Numbers() {
         strokeLinecap="round"
       />
       <Circle cx={134} cy={139} r={56.5} fill={white} stroke={ink} strokeWidth={4} />
-      <Path d="M95 178c32-3 78-45 79-75 34 48-24 117-79 75Z" fill="#E9DFFF" />
-      <Path d="M90 146q-3-24 16-42" stroke="#D9CBFF" strokeWidth={6} strokeLinecap="round" fill="none" />
+      <Path d="M95 178c32-3 78-45 79-75 34 48-24 117-79 75Z" fill="#D9EDFF" />
+      <Path d="M90 146q-3-24 16-42" stroke="#AEDAFF" strokeWidth={6} strokeLinecap="round" fill="none" />
       <G transform="rotate(12 134 139)" fill={ink}>
         <Path d="M104 128q0-29 31-29 29 0 29 23 0 14-16 22-7 4-7 11h-19q-1-14 9-21l9-6q5-4 3-9-1-4-9-4-9 0-9 13Z" />
         <Circle cx="131.5" cy="169" r="10.5" />

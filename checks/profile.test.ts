@@ -210,3 +210,34 @@ test('read failure leaves original storage untouched and a write failure can rec
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(writeFailure.getState().storageIssue, null);
 });
+
+test('an edited copy of a retired duplicate cannot overwrite an unrelated word with the same old ID', () => {
+  const profile = migrateLegacy({
+    'spy-topics-storage': {
+      state: {
+        topics: [
+          { id: '159', category: 'movies', name: 'Our movie', roles: ['Pilot'] },
+          { id: '187', category: 'locations', name: 'Train Station', roles: ['Passenger'] },
+        ],
+      },
+    },
+  });
+  assert.equal(profile.libraries.spy.cards.length, 1);
+  const { cards } = compileLibrary('spy', profile.libraries.spy);
+  assert.ok(cards.some((card) => card.category === 'movies' && card.text === 'Our movie'));
+  assert.deepEqual(
+    cards.find((card) => card.id === '159'),
+    originals.spy.cards.find((card) => card.id === '159'),
+  );
+  assert.equal(cards.filter((card) => card.text === 'Train Station').length, 1);
+});
+
+test('spy limits agree with setup before players have been added', async () => {
+  const store = createGameStore({ getItem: async () => null, setItem: async () => {} });
+  const api = store.getState();
+  await api.hydrate();
+  api.configure('spy', { spies: 2 });
+  api.update({ players: addGuests([], 3) });
+  assert.ok(api.start('spy'));
+  assert.equal(store.getState().round?.deal.spyCount, 2);
+});

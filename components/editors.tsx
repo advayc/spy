@@ -70,6 +70,7 @@ export function CategoryEditor({
             accessibilityRole="button"
             accessibilityLabel={'Choose ' + emoji}
             accessibilityState={{ selected: emoji === icon }}
+            aria-pressed={emoji === icon}
             onPress={() => setIcon(emoji)}
             style={{
               width: 46,

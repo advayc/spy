@@ -222,19 +222,27 @@ type Legacy = Partial<Record<(typeof legacyKeys)[number], unknown>>;
 // v1 stored the entire word list. Several unrelated cards shared an ID, even in
 // the same category. Match those by the original role list, which v1 never edited.
 function migrateWords(value: unknown): Card[] {
+  const words = readCards(value, 'spy');
+  if (!words.length) return [];
   const candidates = new Map<string, Card[]>();
+  const knownIds = new Set<string>();
+  const knownNames = new Set<string>();
   for (const card of originals.spy.cards) {
+    knownIds.add(card.id);
+    knownNames.add(card.category + '/' + keyFor(card.text));
     const key = card.id.split(':')[0] + '/' + card.category;
     if (!candidates.has(key)) candidates.set(key, []);
     candidates.get(key)!.push(card);
   }
   const changes = new Map<string, Card>();
-  for (const card of readCards(value, 'spy')) {
+  for (const card of words) {
     const matches = candidates.get(card.id + '/' + card.category);
     if (!matches) {
-      // v1 generated timestamp IDs for custom words. Other absent built-ins were duplicates.
-      if (/^\d{10,}$/.test(card.id) || !/^(\d+|\w+_\d{3})$/.test(card.id)) {
-        changes.set(card.id, { ...card, roles: safeRoles(card.roles) });
+      // Keep custom words and edits to retired duplicates. A retired ID can
+      // still point to an entirely different card in another category.
+      if (/^\d{10,}$/.test(card.id) || !knownNames.has(card.category + '/' + keyFor(card.text))) {
+        const id = knownIds.has(card.id) ? 'imported-' + card.category + '-' + card.id : card.id;
+        changes.set(id, { ...card, id, roles: safeRoles(card.roles) });
       }
       continue;
     }
@@ -281,16 +289,20 @@ export function migrateLegacy(legacy: Legacy, now = Date.now()) {
   profile.libraries.spy.cards = migrateWords(topics.topics);
   profile.libraries.range.categories = readCategories(questions.customCategories);
   profile.libraries.range.cards = readCards(questions.customQuestions, 'range');
-  const used = timestamps(topics.recentlyUsedTopicTimestamps);
+  const recentlyUsed = {
+    spy: timestamps(topics.recentlyUsedTopicTimestamps),
+    range: {} as Record<string, number>,
+  };
   strings(range.usedQuestionIds)
     .reverse()
     .forEach((id, index) => {
-      if (!used[id]) used[id] = now - index;
+      if (!recentlyUsed.range[id]) recentlyUsed.range[id] = now - index;
     });
 
   // Deleting an ID used to remove every card sharing it. Keep that behavior on
   // import only. Every subsequent edit or deletion addresses one stable ID.
   for (const mode of ['spy', 'range'] as const) {
+    const used = recentlyUsed[mode];
     const deleted = new Set(
       strings(mode === 'spy' ? topics.deletedBuiltinTopicIds : questions.deletedBuiltinQuestionIds),
     );

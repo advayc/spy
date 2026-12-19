@@ -270,6 +270,7 @@ export function Row({
       accessibilityValue={value ? { text: value } : undefined}
       accessibilityHint={detail}
       accessibilityState={{ selected, disabled }}
+      aria-pressed={selected}
       disabled={disabled}
       style={({ pressed }) => [style, { opacity: pressed || disabled ? 0.48 : 1 }]}
       onPress={() => {
@@ -316,6 +317,7 @@ export function Toggle({
           onValueChange={change}
           trackColor={{ true: t.dark ? t.accent : t.tint, false: t.raised }}
           thumbColor={value && t.dark ? ink : '#FFFFFF'}
+          {...(process.env.EXPO_OS === 'web' && { activeThumbColor: t.dark ? ink : '#FFFFFF' })}
         />
       }
     />
@@ -393,6 +395,7 @@ export function Segment<T extends number | string>({
             accessibilityRole="button"
             accessibilityLabel={item.label}
             accessibilityState={{ selected: active }}
+            aria-pressed={active}
             style={({ pressed }) => ({
               flexGrow: 1,
               flexBasis: 'auto',

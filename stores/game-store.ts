@@ -1,7 +1,7 @@
 import { createStore } from 'zustand/vanilla';
 import { beginRound, dealCards, play, type Action, type Round } from '@/lib/game';
 import { compileLibrary, type Catalogue, type Library } from '@/lib/library';
-import { clamp, type Mode, type Options, type Settings } from '@/lib/model';
+import { clamp, minPlayers, type Mode, type Options, type Settings } from '@/lib/model';
 import { freshProfile, legacyKeys, migrateLegacy, readProfile, type Profile } from '@/lib/profile';
 
 export const storageKey = 'spy-profile-v2';
@@ -52,7 +52,8 @@ async function load(storage: Storage) {
 
 function playableOptions(options: Options, catalogue: Catalogue, count: number) {
   const category = options.category && catalogue.byCategory.has(options.category) ? options.category : null;
-  const spies = options.spies === 'random' ? options.spies : clamp(options.spies, 1, Math.max(1, count - 1));
+  const spies =
+    options.spies === 'random' ? options.spies : clamp(options.spies, 1, Math.max(minPlayers, count) - 1);
   return { ...options, category, spies };
 }
 

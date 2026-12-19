@@ -94,6 +94,7 @@ export function Votes({ round }: { round: Round }) {
               key={p.id}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: active, disabled }}
+              aria-checked={active}
               accessibilityLabel={p.name}
               disabled={disabled}
               onPress={() => {
