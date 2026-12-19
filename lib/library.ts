@@ -71,13 +71,15 @@ export function compileLibrary(mode: Mode, edits: Library) {
   const hidden = new Set(edits.hidden);
   const categories = all.filter((c) => !hidden.has(c.id));
   const byCategory = new Map(categories.map((c) => [c.id, [] as Card[]]));
+  const searchKeys = new Map<string, string>();
   const cards = overlay(base.cards, edits.cards, edits.removed).filter((card) => {
     const group = byCategory.get(card.category);
     if (!group) return false;
+    searchKeys.set(card.id, keyFor(card.text));
     group.push(card);
     return true;
   });
-  return { categories, cards, byCategory, hidden: all.filter((c) => hidden.has(c.id)) };
+  return { categories, cards, byCategory, searchKeys, hidden: all.filter((c) => hidden.has(c.id)) };
 }
 
 export type Catalogue = ReturnType<typeof compileLibrary>;
@@ -115,9 +117,40 @@ export function restoreCategory(mode: Mode, edits: Library, id: string): Library
 }
 
 export function safeRoles(roles: string[]) {
-  return [...new Set(roles.map(clean))].filter(
-    (role) => role && !/^(spy|spies|impost[eo]r|player \d+)$/i.test(role),
-  );
+  const seen = new Set<string>();
+  return roles.map(clean).filter((role) => {
+    const key = keyFor(role);
+    if (!key || seen.has(key) || /^(spy|spies|impost[eo]r|player \d+)$/.test(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function quantity(input: string) {
+  const match = input.match(/^[£$€¥]?\s*([+-]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?)\s*([°%a-z/ ]*)$/i);
+  if (!match) return null;
+  const multiplier = /^k$/i.test(match[2]) ? 1000 : 1;
+  return Number(match[1].replace(/,/g, '')) * multiplier;
+}
+
+function rangeError(value: string) {
+  const range = value
+    .replace(/^Range:\s*/i, '')
+    .trim()
+    .replace(/−/g, '-');
+  const parts = range.match(/^(.+?)\s*(?:[-–—…]|\bto\b)\s*(.+)$/i);
+  if (!parts) return 'Use two numbers, like 10–25.';
+  const [, from, to] = parts;
+  if (range.includes(':')) {
+    // A time range can cross midnight.
+    const clock = /^(?:[01]?\d|2[0-3]):[0-5]\d$/;
+    if (!clock.test(from) || !clock.test(to)) return 'Use two 24-hour times, like 20:00–4:00.';
+    return Number(from.replace(':', '')) === Number(to.replace(':', '')) ? 'Use two different times.' : null;
+  }
+  const low = quantity(from);
+  const high = quantity(to);
+  if (low == null || high == null) return 'Use two numbers, like 10–25.';
+  return low < high ? null : 'Put the smaller number first.';
 }
 
 export function cardError(mode: Mode, card: Card, catalogue: Catalogue) {
@@ -127,12 +160,6 @@ export function cardError(mode: Mode, card: Card, catalogue: Catalogue) {
   if (siblings.some((c) => c.id !== card.id && keyFor(c.text) === keyFor(card.text))) {
     return 'Already in this category.';
   }
-  if (mode === 'range') {
-    const range = card.range?.replace(/^Range:\s*/i, '').trim() ?? '';
-    // Preserve currency, percentages, clock times, signed numbers and other units.
-    if (!/\d.*(?:[-–—…]|\bto\b).*\d/i.test(range)) return 'Use two numbers, like 10–25.';
-    const bounds = range.match(/^(-?\d+(?:\.\d+)?)\s*(?:[-–—…]|to)\s*(-?\d+(?:\.\d+)?)$/i);
-    if (bounds && Number(bounds[1]) >= Number(bounds[2])) return 'Put the smaller number first.';
-  }
+  if (mode === 'range') return rangeError(card.range ?? '');
   return null;
 }

@@ -8,6 +8,7 @@ import {
   removeCard,
   removeCategory,
   restoreCategory,
+  safeRoles,
 } from '@/lib/library';
 import { addGuests, keyFor } from '@/lib/model';
 import { freshProfile, migrateLegacy, readProfile } from '@/lib/profile';
@@ -23,7 +24,10 @@ for (const mode of ['spy', 'range'] as const) {
     for (const items of byCategory.values()) {
       assert.ok(items.length);
       assert.equal(new Set(items.map((c) => keyFor(c.text))).size, items.length);
-      for (const card of items) assert.equal(cardError(mode, card, catalogue), null, card.id);
+      for (const card of items) {
+        assert.equal(cardError(mode, card, catalogue), null, card.id);
+        assert.deepEqual(safeRoles(card.roles), card.roles, card.id);
+      }
     }
   });
 
@@ -46,13 +50,34 @@ for (const mode of ['spy', 'range'] as const) {
   );
 }
 
-test('range input accepts units and overnight times and rejects missing or reversed plain bounds', () => {
+test('range input checks time, signed amounts, percentages and units without breaking overnight ranges', () => {
   const catalogue = compileLibrary('range', emptyLibrary());
   const [q] = catalogue.cards;
-  for (const range of ['15 to 25', '10–15°C', '12:00-1:00', '$1-$2', '-10 - -1']) {
+  for (const range of [
+    '15 to 25',
+    '10–15°C',
+    '12:00-1:00',
+    '$1-$2',
+    '-10 - -1',
+    '20–35 km/h',
+    '$500–$1,500',
+    '−5.6…2.8',
+  ]) {
     assert.equal(cardError('range', { ...q, range }, catalogue), null);
   }
-  for (const range of ['2', '', '15-10', '40–40', 'none'])
+  for (const range of [
+    '2',
+    '',
+    '15-10',
+    '40–40',
+    'none',
+    '80%-10%',
+    '12:30–12:30',
+    '$40–$10',
+    '1-2-3',
+    '5–5°C',
+    '25:00-3:00',
+  ])
     assert.ok(cardError('range', { ...q, range }, catalogue));
 });
 
@@ -133,6 +158,31 @@ test('legacy profile keeps the two rosters, saved groups, color, edited words, c
   assert.equal(legacy.history.range['driving-age'], 50000);
   assert.equal(legacy.ads.total, 12);
   assert.deepEqual(readProfile(JSON.parse(JSON.stringify(legacy))), legacy);
+});
+
+test('saved groups and the other game roster keep distinct names when v1 allowed duplicates', () => {
+  const { groups } = migrateLegacy({
+    'player-presets-storage': {
+      state: {
+        presets: [
+          { id: 'a', name: 'Range Game group', players: [{ name: 'Cam' }] },
+          { id: 'a', name: 'range    game GROUP', players: [{ name: 'Jo' }] },
+        ],
+      },
+    },
+    'game-storage': { state: { players: [{ name: 'Wren' }] } },
+    'range-game-storage': { state: { players: [{ name: 'Em' }] } },
+  });
+  assert.deepEqual(
+    groups.map((g) => g.name),
+    ['Range Game group', 'range game GROUP 2', 'Range Game group 3'],
+  );
+  assert.equal(new Set(groups.map((g) => g.id)).size, 3);
+  assert.deepEqual(
+    groups.map((g) => g.players[0].name),
+    ['Cam', 'Jo', 'Em'],
+  );
+  assert.deepEqual(readProfile({ groups }).groups, groups);
 });
 
 test('invalid input is normalized without dropping a player whose name or ID was repeated', () => {
@@ -240,4 +290,49 @@ test('spy limits agree with setup before players have been added', async () => {
   api.update({ players: addGuests([], 3) });
   assert.ok(api.start('spy'));
   assert.equal(store.getState().round?.deal.spyCount, 2);
+});
+
+test('characters are distinct and cannot impersonate a spy label or a guest', () => {
+  assert.deepEqual(safeRoles([' Driver ', 'DRIVER', 'Spy', 'spies', 'Player 1', 'Impostor', 'Chef']), [
+    'Driver',
+    'Chef',
+  ]);
+});
+
+test('an unreadable legacy store does not discard unrelated saves or mutate the v1 keys', async () => {
+  const legacy = new Map([
+    ['ads-storage', 'invalid'],
+    ['game-storage', JSON.stringify({ state: { players: [{ id: 'p', name: 'Marc' }] } })],
+  ]);
+  const store = createGameStore({
+    getItem: async (key) => legacy.get(key) ?? null,
+    setItem: async (key, data) => {
+      legacy.set(key, data);
+    },
+  });
+  await store.getState().hydrate();
+  assert.equal(store.getState().storageIssue, 'legacy');
+  assert.equal(store.getState().profile.players[0].name, 'Marc');
+  store.getState().settings({ appearance: 'light' });
+  assert.equal(JSON.parse(legacy.get(storageKey)!).players[0].name, 'Marc');
+  assert.equal(legacy.get('ads-storage'), 'invalid');
+});
+
+test('cooldown follows the displayed word even when players change categories', async () => {
+  const store = createGameStore({ getItem: async () => null, setItem: async () => {} });
+  const api = store.getState();
+  await api.hydrate();
+  api.update({ players: addGuests([], 3) });
+  const custom = { id: 'home', name: 'Home', icon: '🎲', useRoles: false };
+  api.editLibrary('spy', {
+    ...emptyLibrary(),
+    categories: [custom],
+    cards: [{ id: 'personal', category: 'home', text: '  AIRPORT ', roles: [] }],
+  });
+  api.configure('spy', { category: 'home' });
+  assert.ok(api.start('spy'));
+  const used = store.getState().profile.history.spy;
+  assert.ok(used.personal);
+  assert.equal(used.personal, used['1']);
+  assert.equal(Object.keys(used).length, 2);
 });

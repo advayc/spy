@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { createContext, useContext, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 import { useGame } from './use-game';
 
@@ -11,7 +11,7 @@ function channels(color: string) {
   return [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
 }
 
-export function blend(base: string, tint: string, amount: number) {
+function blend(base: string, tint: string, amount: number) {
   const b = channels(tint);
   return (
     '#' +
@@ -32,11 +32,11 @@ function lightness(color: string) {
   return r * 0.2126 + g * 0.7152 + b * 0.0722;
 }
 
-export function paper(color: string) {
+function paper(color: string) {
   return lightness(color) > 0.207 ? color : blend(color, '#FFFFFF', 0.55);
 }
 
-export function useTheme() {
+export function useAppTheme() {
   const system = useColorScheme();
   const appearance = useGame((s) => s.profile.settings.appearance);
   const scheme = useGame((s) => s.profile.settings.colorScheme);
@@ -60,9 +60,18 @@ export function useTheme() {
       raised: dark ? '#292D35' : '#ECECF0',
       line: dark ? '#333740' : '#E2E1E4',
       tint: dark ? paper(scheme.accent) : blend(scheme.primary, '#090A10', 0.5),
-      wash: blend(surface, scheme.primary, dark ? 0.14 : 0.19),
       danger: dark ? '#FF958A' : '#AC2D29',
       success: dark ? '#9FE7B8' : '#1D6B4C',
     };
   }, [dark, scheme]);
+}
+
+// Only the root subscribes to system appearance and settings. Card text, list
+// rows and icons share the same computed colors until the palette changes.
+export const SpyTheme = createContext<ReturnType<typeof useAppTheme> | null>(null);
+
+export function useTheme() {
+  const theme = useContext(SpyTheme);
+  if (!theme) throw new Error('SpyTheme is missing from the root layout.');
+  return theme;
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Pressable, View, useWindowDimensions } from 'react-native';
+import Animated, { FadeInDown, ReduceMotion } from 'react-native-reanimated';
 import { Eye, EyeOff, LockKeyhole, Vote } from '@/components/icons';
 import { actions } from '@/hooks/use-game';
 import { ink, useTheme } from '@/hooks/use-theme';
@@ -8,12 +9,16 @@ import { CardBack } from './art/card-back';
 import { EyeMark } from './art/eye';
 import { Button, Caption, confirmAction, Screen, Txt, line } from './ui';
 
+// Never animate a secret out. Covering or leaving the app must remove it immediately.
+const revealCard = FadeInDown.duration(180).reduceMotion(ReduceMotion.System);
+
 function Secret({ round, color }: { round: Round; color: string }) {
   const { deal, turn } = round;
   const clue = privateCard(deal, turn);
   const word = deal.mode === 'spy';
   return (
-    <View
+    <Animated.View
+      entering={revealCard}
       style={{
         width: '100%',
         maxWidth: 440,
@@ -83,7 +88,7 @@ function Secret({ round, color }: { round: Round; color: string }) {
           )}
         </>
       )}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -117,10 +122,10 @@ export function Handoff({ round }: { round: Round }) {
   const small = height < 685;
   const cardWidth = Math.min(258, width * 0.58, Math.max(130, height * 0.29));
   // A rapid second tap on “Hide & pass” must not open the next player's secret.
-  const [ready, setReady] = useState(turn === 0 || revealed);
+  const [ready, setReady] = useState(revealed);
   useEffect(() => {
     if (ready) return;
-    const timer = setTimeout(() => setReady(true), 350);
+    const timer = setTimeout(() => setReady(true), 300);
     return () => clearTimeout(timer);
   }, [ready]);
   const open = () => {
@@ -175,7 +180,14 @@ export function Handoff({ round }: { round: Round }) {
       </View>
       <View style={{ flexGrow: 1, alignItems: 'center', justifyContent: 'center' }}>
         {revealed ? (
-          <Secret round={round} color={color} />
+          <Pressable
+            style={{ width: '100%' }}
+            accessibilityRole="button"
+            accessibilityHint="Cover this card without moving to the next player."
+            onPress={() => actions.act({ type: 'cover' })}
+          >
+            <Secret round={round} color={color} />
+          </Pressable>
         ) : (
           <Pressable
             accessibilityRole="button"
@@ -192,7 +204,7 @@ export function Handoff({ round }: { round: Round }) {
         <LockKeyhole size={15} color={t.muted} />
         <Txt size={15} color={t.muted} center style={{ flexShrink: 1 }}>
           {revealed
-            ? 'Remember this before you hide it.'
+            ? 'Tap the card to cover it without passing.'
             : voting
               ? 'Keep your vote private.'
               : 'Only look at your own card.'}

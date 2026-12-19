@@ -13,6 +13,7 @@ export function Votes({ round }: { round: Round }) {
   const t = useTheme();
   const color = deal.mode === 'range' ? t.range : t.accent;
   const privateVote = phase === 'ballot';
+  const canVotePrivately = phase === 'vote' && deal.spyCount < deal.players.length - 1;
   const tie = phase === 'tie';
   const needed = deal.spyCount - picks.length;
   const { tied, fixed } = ballotResult(deal, tally);
@@ -49,6 +50,11 @@ export function Votes({ round }: { round: Round }) {
     <Screen
       footer={
         <>
+          {count > 1 && (
+            <Txt center size={14} weight="bold" color={t.muted} accessibilityLiveRegion="polite">
+              {count - needed} of {count} selected
+            </Txt>
+          )}
           <Button
             label={privateVote ? 'Cast vote' : 'Reveal results'}
             disabled={needed !== 0}
@@ -69,7 +75,25 @@ export function Votes({ round }: { round: Round }) {
       }
     >
       <View style={{ gap: 7 }}>
-        <Caption>{privateVote ? 'Private ballot' : tie ? 'Group tiebreaker' : 'Group vote'}</Caption>
+        <View style={[line, { justifyContent: 'space-between', flexWrap: 'wrap', gap: 4 }]}>
+          <Caption>{privateVote ? 'Private ballot' : tie ? 'Group tiebreaker' : 'Group vote'}</Caption>
+          {canVotePrivately && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Vote privately"
+              onPress={() => {
+                feedback();
+                actions.act({ type: 'privateVote' });
+              }}
+              style={({ pressed }) => [line, { minHeight: 44, gap: 6, opacity: pressed ? 0.6 : 1 }]}
+            >
+              <LockKeyhole size={17} color={t.tint} />
+              <Txt color={t.tint} weight="bold" size={15}>
+                Vote privately
+              </Txt>
+            </Pressable>
+          )}
+        </View>
         <Txt accessibilityRole="header" weight="display" size={33}>
           {title}
         </Txt>
@@ -92,6 +116,7 @@ export function Votes({ round }: { round: Round }) {
           return (
             <Pressable
               key={p.id}
+              testID={'suspect-' + (i + 1)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: active, disabled }}
               aria-checked={active}
@@ -137,25 +162,15 @@ export function Votes({ round }: { round: Round }) {
         })}
       </Panel>
       {phase === 'vote' && (
-        <View style={{ gap: 3 }}>
-          {deal.spyCount < deal.players.length - 1 && (
-            <Button
-              label="Vote privately"
-              kind="secondary"
-              icon={LockKeyhole}
-              onPress={() => actions.act({ type: 'privateVote' })}
-            />
-          )}
-          <Button
-            label="Reveal without voting"
-            kind="quiet"
-            onPress={() =>
-              confirmAction('Skip the vote?', 'Show all roles without scoring this round.', 'Reveal', () =>
-                actions.act({ type: 'skip' }),
-              )
-            }
-          />
-        </View>
+        <Button
+          label="Reveal without voting"
+          kind="quiet"
+          onPress={() =>
+            confirmAction('Skip the vote?', 'Show all roles without scoring this round.', 'Reveal', () =>
+              actions.act({ type: 'skip' }),
+            )
+          }
+        />
       )}
     </Screen>
   );

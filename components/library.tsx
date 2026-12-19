@@ -92,7 +92,7 @@ export function LibraryScreen({ initialMode, categoryId }: { initialMode: Mode; 
   const reference = useRef<FlatList<Result>>(null);
   const catalogue = useGame((s) => s.catalogue[mode]);
   const edits = useGame((s) => s.profile.libraries[mode]);
-  const { categories, byCategory, cards, hidden } = catalogue;
+  const { categories, byCategory, cards, searchKeys, hidden } = catalogue;
   const category = categories.find((c) => c.id === categoryId);
   const query = keyFor(useDeferredValue(search));
   const spy = mode === 'spy';
@@ -102,7 +102,7 @@ export function LibraryScreen({ initialMode, categoryId }: { initialMode: Mode; 
   const results: Result[] = [];
   if (category) {
     for (const card of byCategory.get(category.id) ?? []) {
-      if (keyFor(card.text).includes(query)) results.push({ category, card });
+      if (searchKeys.get(card.id)?.includes(query)) results.push({ category, card });
     }
   } else {
     const indexed = new Map(categories.map((c) => [c.id, c]));
@@ -112,7 +112,8 @@ export function LibraryScreen({ initialMode, categoryId }: { initialMode: Mode; 
     for (const c of matches) results.push({ category: c });
     if (query) {
       for (const card of cards) {
-        if (keyFor(card.text).includes(query)) results.push({ category: indexed.get(card.category)!, card });
+        if (searchKeys.get(card.id)?.includes(query))
+          results.push({ category: indexed.get(card.category)!, card });
       }
     }
   }
@@ -182,6 +183,7 @@ export function LibraryScreen({ initialMode, categoryId }: { initialMode: Mode; 
       </View>
       <FlatList
         ref={reference}
+        automaticallyAdjustKeyboardInsets
         contentInsetAdjustmentBehavior="automatic"
         data={results}
         keyExtractor={({ category, card }) => (card ? 'item-' + card.id : 'section-' + category.id)}

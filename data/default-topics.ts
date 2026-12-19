@@ -1520,7 +1520,7 @@ export const defaultTopics: Topic[] = [
     id: '151:pop-culture',
     name: 'Among Us',
     category: 'pop-culture',
-    roles: ['Crewmate', 'Impostor', 'Emergency Meeting Caller', 'Task Completer', 'Vent User', 'Sus Player', 'Detective', 'Silent Player']
+    roles: ['Crewmate', 'Engineer', 'Emergency Meeting Caller', 'Task Completer', 'Vent User', 'Sus Player', 'Detective', 'Silent Player']
   },
   {
     id: '152:pop-culture',
@@ -3283,7 +3283,7 @@ export const defaultTopics: Topic[] = [
     id: '307:history',
     name: 'Cold War Berlin',
     category: 'history',
-    roles: ['CIA Agent', 'KGB Spy', 'East German Guard', 'West Berlin Citizen', 'Journalist', 'Smuggler', 'Diplomat', 'Refugee']
+    roles: ['CIA Agent', 'KGB Agent', 'East German Guard', 'West Berlin Citizen', 'Journalist', 'Smuggler', 'Diplomat', 'Refugee']
   },
   {
     id: '308:history',

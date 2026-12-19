@@ -239,3 +239,35 @@ test('a tie for the last place keeps clear leaders and asks the table to decide 
   assert.equal(play(r, { type: 'pick', id: e }), r);
   assert.equal(run(r, { type: 'pick', id: b }, { type: 'submit' }).phase, 'results');
 });
+
+test('every supported table can resolve a full tie or use the group vote when ballots have no choice', () => {
+  for (let size = 3; size <= maxPlayers; size++) {
+    for (let count = 1; count < size; count++) {
+      const group = voting(size, count);
+      let round = play(group, { type: 'privateVote' });
+      const players = group.deal.players;
+      if (count === size - 1) {
+        assert.equal(round, group);
+      } else {
+        // Each player accuses the next group of neighbours. Everyone ends with the same tally.
+        for (let i = 0; i < size; i++) {
+          round = play(round, { type: 'open' });
+          for (let j = 1; j <= count; j++) {
+            const id = players[(i + j) % size].id;
+            round = play(round, { type: 'pick', id });
+          }
+          round = play(round, { type: 'submit' });
+        }
+        assert.equal(round.phase, 'tie');
+        assert.deepEqual(round.picks, []);
+        for (const player of players) assert.equal(round.tally[player.id], count);
+      }
+      assert.equal(play(round, { type: 'submit' }), round);
+      for (const player of players) if (player.spy) round = play(round, { type: 'pick', id: player.id });
+      round = play(round, { type: 'submit' });
+      assert.equal(round.phase, 'results');
+      assert.deepEqual(round.score, { players: 1, spies: 0 });
+      assert.equal(play(round, { type: 'submit' }), round);
+    }
+  }
+});

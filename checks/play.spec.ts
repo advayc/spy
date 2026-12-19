@@ -24,7 +24,9 @@ async function reveal(page: Page, count: number) {
     await tap(page, 'Reveal my card');
     const hide = i < count ? 'Hide & pass' : 'Hide & discuss';
     await expect(button(page, hide)).toBeVisible();
-    if (await text(page, 'You’re the spy').isVisible()) spies.push(name);
+    const clue = page.getByText(/^(You’re the spy|Secret word|Your question)$/i);
+    await expect(clue).toBeVisible();
+    if ((await clue.textContent()) === 'You’re the spy') spies.push(name);
     await tap(page, hide);
   }
   return spies;
@@ -183,4 +185,142 @@ test('tablet settings, rule limits, theme persistence and help', async ({ page }
   await expect(text(page, 'Show the question')).toBeVisible();
   await tap(page, 'Guess the Spy');
   await expect(text(page, 'Listen for a bluff')).toBeVisible();
+});
+
+test('small phone keeps the range question reachable, even after time runs out', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  const base = new Date('2026-10-31T20:00:00Z');
+  await page.clock.setFixedTime(base);
+  await tap(page, 'Play Range Game');
+  await tap(page, 'Add 3 guests');
+  await tap(page, 'Deal cards');
+  await reveal(page, 3);
+  await expect(button(page, 'Show question')).toBeInViewport({ ratio: 0.98 });
+  await expect(button(page, 'Vote')).toBeInViewport({ ratio: 0.98 });
+  await page.clock.setFixedTime(new Date(base.getTime() + 6 * 60000));
+  await expect(text(page, 'Time’s up')).toBeVisible();
+  await tap(page, 'Add a minute');
+  await expect(page.getByRole('timer')).toHaveText('1:00');
+  await tap(page, 'Vote');
+  await tap(page, 'Vote privately');
+  await tap(page, 'Open my ballot');
+  await checkbox(page, 'Player 2').click();
+  await tap(page, 'Cast vote');
+  confirm(page);
+  await tap(page, 'Cancel private vote');
+  await expect(button(page, 'Show question')).toBeVisible();
+  await expect(button(page, 'Resume')).toBeVisible();
+});
+
+test('a v1 install upgrades across both games and never restores an active deal', async ({ page }) => {
+  await page.evaluate(() => {
+    const save = (key: string, state: unknown) =>
+      localStorage.setItem(key, JSON.stringify({ state, version: 0 }));
+    save('game-storage', {
+      players: [
+        { id: '1', name: 'Ada' },
+        { id: '2', name: 'Mae' },
+        { id: '3', name: 'Lou' },
+      ],
+    });
+    save('range-game-storage', {
+      players: [{ id: 'a', name: 'Mel', isspy: true }],
+      gameStarted: true,
+      votes: { a: 1 },
+    });
+    save('settings-storage', { darkMode: true, autoStartTimer: false, rolesEnabled: false });
+    save('spy-topics-storage', {
+      topics: [{ id: '1720000000000', name: 'Ice hotel', roles: ['Spy'], category: 'locations' }],
+    });
+  });
+  await page.reload();
+  await tap(page, 'Play Guess the Spy');
+  await expect(button(page, 'Edit Ada')).toBeVisible();
+  await tap(page, 'Groups');
+  await expect(button(page, 'Load Range Game group')).toBeVisible();
+  await tap(page, 'Close');
+  await tap(page, 'Deal cards');
+  await tap(page, 'Reveal my card');
+  await expect(button(page, 'Hide & pass')).toBeVisible();
+  await page.getByText(/^(Secret word|You’re the spy)$/i).click();
+  await expect(text(page, 'Pass the phone to')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible();
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('spy-profile-v2')!));
+  expect(saved.round).toBeUndefined();
+  expect(saved.groups[0].players[0]).toEqual({ id: 'a', name: 'Mel' });
+  expect(saved.libraries.spy.cards[0]).toMatchObject({ text: 'Ice hotel', roles: [] });
+  expect(saved.settings.colorScheme.name).toBe('Ocean Blue');
+});
+
+test('new range prompts, duplicate protection and restoring an original category', async ({ page }) => {
+  await tap(page, 'Topic library');
+  await tap(page, 'Range Game');
+  await tap(page, 'Life Events');
+  await tap(page, 'Add question');
+  await page.getByPlaceholder('Ask for a number').fill('How many friends are in this room?');
+  const range = page.getByPlaceholder('10–25');
+  await range.fill('12-1');
+  await expect(button(page, 'Save question')).toBeDisabled();
+  await range.fill('1–12');
+  await tap(page, 'Save & add another');
+  await page.getByPlaceholder('Ask for a number').fill('how many friends are in this room?');
+  await range.fill('1–12');
+  await expect(text(page, 'Already in this category.')).toBeVisible();
+  await tap(page, 'Close');
+  await tap(page, 'Edit category');
+  confirm(page);
+  await tap(page, 'Restore original cards');
+  await page.getByPlaceholder('Search questions').fill('friends are in');
+  await tap(page, 'Edit How many friends are in this room?');
+  confirm(page);
+  await tap(page, 'Delete question');
+  await expect(text(page, 'No matches')).toBeVisible();
+});
+
+test('custom palettes can be saved and removed without resetting other preferences', async ({ page }) => {
+  await tap(page, 'Settings');
+  await tap(page, 'Light');
+  await tap(page, 'Color palette');
+  await tap(page, 'Create palette');
+  await page.getByPlaceholder('Palette name').fill('Night sky');
+  await page.getByLabel('primary color').fill('nope');
+  await expect(button(page, 'Save & use')).toBeDisabled();
+  await page.getByLabel('primary color').fill('#2255ff');
+  await tap(page, 'Save & use');
+  await page.reload();
+  await expect(text(page, 'Night sky')).toBeVisible();
+  await tap(page, 'Color palette');
+  confirm(page);
+  await tap(page, 'Delete Night sky');
+  await tap(page, 'Close');
+  await expect(text(page, 'Ocean Blue')).toBeVisible();
+  await expect(button(page, 'Light')).toHaveAttribute('aria-pressed', 'true');
+  await tap(page, 'Support Spy');
+  await expect(text(page, 'Support videos are available in the installed app.')).toBeVisible();
+});
+
+test('all 15 players can vote with three suspects and see how many are left', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await tap(page, 'Play Guess the Spy');
+  await tap(page, 'Add 3 guests');
+  for (let number = 4; number <= 15; number++) await tap(page, 'Add guest');
+  await expect(text(page, 'Group full')).toBeVisible();
+  await expect(button(page, 'Add guest')).toHaveCount(0);
+  await tap(page, 'Spies');
+  await tap(page, 'Increase spies');
+  await tap(page, 'Increase spies');
+  await tap(page, 'Done');
+  await tap(page, 'Deal cards');
+  const spies = await reveal(page, 15);
+  expect(spies).toHaveLength(3);
+  await tap(page, 'Vote');
+  await expect(button(page, 'Vote privately')).toBeInViewport();
+  await expect(text(page, '0 of 3 selected')).toBeInViewport();
+  for (const [index, name] of spies.entries()) {
+    await checkbox(page, name).click();
+    await expect(text(page, index + 1 + ' of 3 selected')).toBeInViewport();
+  }
+  await tap(page, 'Reveal results');
+  await expect(text(page, 'Players win!')).toBeVisible();
+  await expect(text(page, 'Caught')).toHaveCount(3);
 });

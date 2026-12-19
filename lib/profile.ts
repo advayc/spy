@@ -101,15 +101,20 @@ function readSettings(value: unknown): Settings {
   };
 }
 
+function uniqueName(base: string, taken: Set<string>) {
+  let name = base;
+  for (let n = 2; taken.has(keyFor(name)); n++) name = base + ' ' + n;
+  taken.add(keyFor(name));
+  return name;
+}
+
 function readPlayers(value: unknown) {
   const players: Player[] = [];
   const taken = new Set<string>();
   for (const p of list(value).map(row)) {
     const base = clean(str(p.name));
     if (!base || players.length === maxPlayers) continue;
-    let name = base;
-    for (let n = 2; taken.has(keyFor(name)); n++) name = base + ' ' + n;
-    taken.add(keyFor(name));
+    const name = uniqueName(base, taken);
     const id = identifier(p.id);
     players.push({ id: id && !players.some((x) => x.id === id) ? id : newId(), name });
   }
@@ -118,12 +123,17 @@ function readPlayers(value: unknown) {
 
 function readGroups(value: unknown) {
   const groups: Group[] = [];
+  const taken = new Set<string>();
   for (const g of list(value).map(row)) {
     const players = readPlayers(g.players);
     const id = identifier(g.id);
-    const name = str(g.name);
-    if (name && players.length)
-      groups.push({ id: id && !groups.some((x) => x.id === id) ? id : newId(), name, players });
+    const base = clean(str(g.name));
+    if (!base || !players.length) continue;
+    groups.push({
+      id: id && !groups.some((x) => x.id === id) ? id : newId(),
+      name: uniqueName(base, taken),
+      players,
+    });
   }
   return groups;
 }
@@ -277,7 +287,10 @@ export function migrateLegacy(legacy: Legacy, now = Date.now()) {
   ) {
     profile.groups.push({
       id: newId(),
-      name: rangeFirst ? 'Guess the Spy group' : 'Range Game group',
+      name: uniqueName(
+        rangeFirst ? 'Guess the Spy group' : 'Range Game group',
+        new Set(profile.groups.map((group) => keyFor(group.name))),
+      ),
       players: other,
     });
   }

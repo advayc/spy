@@ -15,7 +15,7 @@ interface State {
   catalogue: Record<Mode, Catalogue>;
   round: Round | null;
   ready: boolean;
-  storageIssue: 'read' | 'write' | null;
+  storageIssue: 'read' | 'write' | 'legacy' | null;
   hydrate(): Promise<void>;
   update(changes: Partial<Profile>): void;
   settings(changes: Partial<Settings>): void;
@@ -39,15 +39,26 @@ async function load(storage: Storage) {
   if (raw !== null) {
     const data = JSON.parse(raw);
     if (!data?.settings || !data.libraries) throw Error('Invalid saved profile');
-    return readProfile(data);
+    return { profile: readProfile(data), skippedLegacy: false };
   }
+  // Each old store was independent. A malformed ad counter, for example,
+  // must not prevent importing a valid roster or a personal word list.
+  let skippedLegacy = false;
   const pairs = await Promise.all(
     legacyKeys.map(async (key) => {
       const value = await storage.getItem(key);
-      return [key, value ? JSON.parse(value) : null] as const;
+      if (value === null) return [key, null] as const;
+      try {
+        const data = JSON.parse(value);
+        if (!data?.state || typeof data.state !== 'object') throw Error('Invalid legacy store');
+        return [key, data] as const;
+      } catch {
+        skippedLegacy = true;
+        return [key, null] as const;
+      }
     }),
   );
-  return migrateLegacy(Object.fromEntries(pairs));
+  return { profile: migrateLegacy(Object.fromEntries(pairs)), skippedLegacy };
 }
 
 function playableOptions(options: Options, catalogue: Catalogue, count: number) {
@@ -86,7 +97,7 @@ export function createGameStore(storage: Storage) {
 
     async function hydrate() {
       try {
-        const profile = await load(storage);
+        const { profile, skippedLegacy } = await load(storage);
         const catalogue = build(profile);
         for (const mode of ['spy', 'range'] as const) {
           profile.options[mode] = playableOptions(
@@ -95,7 +106,7 @@ export function createGameStore(storage: Storage) {
             profile.players.length,
           );
         }
-        set({ profile, catalogue, ready: true });
+        set({ profile, catalogue, ready: true, storageIssue: skippedLegacy ? 'legacy' : null });
       } catch {
         // Never overwrite unreadable data with defaults.
         set({ ready: true, storageIssue: 'read' });
@@ -154,7 +165,11 @@ export function createGameStore(storage: Storage) {
         const recent = Object.fromEntries(
           Object.entries(history[mode]).filter(([, ts]) => now - ts < 168 * 3600000),
         );
-        recent[deal.card.id] = now;
+        // The same prompt can live in different categories. Keep their edits
+        // independent while treating repeats like the players see them.
+        const keys = catalogue[mode].searchKeys;
+        const played = keys.get(deal.card.id);
+        for (const [id, text] of keys) if (text === played) recent[id] = now;
         set({ round: beginRound(deal, round ?? undefined) });
         get().update({ history: { ...history, [mode]: recent } });
         return true;

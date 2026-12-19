@@ -316,8 +316,8 @@ export function Toggle({
           value={value}
           onValueChange={change}
           trackColor={{ true: t.dark ? t.accent : t.tint, false: t.raised }}
-          thumbColor={value && t.dark ? ink : '#FFFFFF'}
-          {...(process.env.EXPO_OS === 'web' && { activeThumbColor: t.dark ? ink : '#FFFFFF' })}
+          thumbColor="#FFFFFF"
+          {...(process.env.EXPO_OS === 'web' && { activeThumbColor: '#FFFFFF' })}
         />
       }
     />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Pressable, View, useWindowDimensions } from 'react-native';
+import { AppState, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
 import { useAudioPlayer } from 'expo-audio';
 import { ArrowRight, Eye, Pause, Play, Plus, UsersRound } from '@/components/icons';
@@ -12,9 +13,9 @@ import type { Round } from '@/lib/game';
 import { EyeMark } from './art/eye';
 import { Button, Caption, line, Screen, Sheet, Txt } from './ui';
 
-function Timer({ clock, color }: { clock: Clock; color: string }) {
+function Timer({ clock, color, space }: { clock: Clock; color: string; space: number }) {
   const t = useTheme();
-  const { width, height, fontScale } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
   const sound = useGame((s) => s.profile.settings.soundEnabled);
   const audio = useAudioPlayer(require('@/assets/sounds/chime.wav'));
   const [now, setNow] = useState(Date.now);
@@ -22,7 +23,9 @@ function Timer({ clock, color }: { clock: Clock; color: string }) {
   const left = remaining(clock, now);
   const expired = left <= 0;
   const running = clock.deadline !== null && !expired;
-  const diameter = Math.min(width - 68, 330, Math.max(212, height * 0.38));
+  const compact = space < 690;
+  const diameter = Math.min(width - 68, 330, Math.max(144, Math.min(space * 0.37, space - 402)));
+  const control = { minHeight: compact ? 44 : 49, paddingHorizontal: width < 375 ? 13 : 18 };
   const ring = expired ? t.danger : color;
   const ratio = left / clock.duration;
 
@@ -68,7 +71,7 @@ function Timer({ clock, color }: { clock: Clock; color: string }) {
   }, [expired, clock.deadline, sound, audio]);
 
   return (
-    <View style={{ alignItems: 'center', gap: 15 }}>
+    <View style={{ alignItems: 'center', gap: compact ? 8 : 15 }}>
       <View
         style={{ width: diameter, height: diameter, alignItems: 'center', justifyContent: 'center', gap: 5 }}
       >
@@ -122,7 +125,7 @@ function Timer({ clock, color }: { clock: Clock; color: string }) {
             label={running ? 'Pause' : left === clock.duration ? 'Start timer' : 'Resume'}
             icon={running ? Pause : Play}
             kind="secondary"
-            style={{ minHeight: 49 }}
+            style={control}
             onPress={() => actions.act({ type: 'timer', now: Date.now() })}
           />
         )}
@@ -131,7 +134,7 @@ function Timer({ clock, color }: { clock: Clock; color: string }) {
           accessibilityLabel="Add a minute"
           kind="secondary"
           icon={Plus}
-          style={{ minHeight: 49 }}
+          style={control}
           onPress={() => actions.act({ type: 'extraMinute', now: Date.now() })}
         />
       </View>
@@ -141,6 +144,10 @@ function Timer({ clock, color }: { clock: Clock; color: string }) {
 
 export function Discussion({ round }: { round: Round }) {
   const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const { height, width } = useWindowDimensions();
+  const space = height - insets.top - insets.bottom;
+  const compact = space < 690;
   const [question, setQuestion] = useState(false);
   const { deal, clock } = round;
   const range = deal.mode === 'range';
@@ -148,24 +155,29 @@ export function Discussion({ round }: { round: Round }) {
   return (
     <Screen
       centered
-      style={{ gap: 24 }}
+      style={{ gap: compact ? 12 : 22 }}
       footer={
-        <Button
-          label="Vote"
-          color={color}
-          trailing={ArrowRight}
-          onPress={() => actions.act({ type: 'vote', now: Date.now() })}
-        />
+        <>
+          {range && (
+            <Button label="Show question" icon={Eye} kind="quiet" onPress={() => setQuestion(true)} />
+          )}
+          <Button
+            label="Vote"
+            color={color}
+            trailing={ArrowRight}
+            onPress={() => actions.act({ type: 'vote', now: Date.now() })}
+          />
+        </>
       }
     >
       <View style={{ gap: 7 }}>
-        <Caption center>{range ? 'Range Game' : 'Guess the Spy'}</Caption>
-        <Txt center weight="display" size={34} accessibilityRole="header">
+        {!compact && <Caption center>{range ? 'Range Game' : 'Guess the Spy'}</Caption>}
+        <Txt center weight="display" size={width < 360 ? 25 : compact ? 29 : 34} accessibilityRole="header">
           {range ? 'Share your numbers' : 'Question time'}
         </Txt>
       </View>
       {clock.duration ? (
-        <Timer clock={clock} color={t.dark ? color : t.tint} />
+        <Timer clock={clock} color={t.dark ? color : t.tint} space={space} />
       ) : (
         <View style={{ alignSelf: 'center', backgroundColor: color, padding: 34, borderRadius: 120 }}>
           <EyeMark color={ink} size={125} />
@@ -178,23 +190,11 @@ export function Discussion({ round }: { round: Round }) {
             {deal.starter} goes first
           </Txt>
         </View>
-        <Txt size={16} center color={t.muted} style={{ maxWidth: 380 }}>
+        <Txt size={compact ? 15 : 16} center color={t.muted} style={{ maxWidth: 380 }}>
           {range
-            ? 'Everyone gives one number. Once all answers are in, show the question and compare.'
-            : 'Ask someone a question about the word. They answer, then ask another player. Keep the word secret.'}
+            ? 'Say one number each. Show the question once everyone has answered.'
+            : 'Ask about the word without saying it. Whoever answers asks the next question.'}
         </Txt>
-        {range && (
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => setQuestion(true)}
-            style={({ pressed }) => [line, { minHeight: 48, gap: 7, opacity: pressed ? 0.6 : 1 }]}
-          >
-            <Eye size={19} color={t.tint} />
-            <Txt weight="bold" color={t.tint}>
-              Show question
-            </Txt>
-          </Pressable>
-        )}
       </View>
       {question && (
         <Sheet title="The question" close={() => setQuestion(false)}>

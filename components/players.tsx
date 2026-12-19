@@ -206,7 +206,7 @@ export function Players({ name, setName }: { name: string; setName: (name: strin
   };
   const count = Math.max(1, minPlayers - players.length);
   return (
-    <View style={{ gap: 13 }}>
+    <View style={{ gap: 10 }}>
       <View style={[line, { gap: 8, flexWrap: 'wrap' }]}>
         <Txt weight="display" size={29} accessibilityRole="header">
           Players
@@ -270,16 +270,16 @@ export function Players({ name, setName }: { name: string; setName: (name: strin
               style={({ pressed }) => [
                 line,
                 {
-                  gap: 8,
+                  gap: 6,
                   padding: 6,
-                  paddingRight: 13,
+                  paddingRight: 10,
                   backgroundColor: pressed ? t.raised : t.surface,
                   borderRadius: 26,
                   maxWidth: '100%',
                 },
               ]}
             >
-              <Avatar name={p.name} index={i} />
+              <Avatar name={p.name} index={i} size={32} />
               <Txt weight="bold" size={15} style={{ flexShrink: 1 }}>
                 {p.name}
               </Txt>

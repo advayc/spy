@@ -239,7 +239,7 @@ export function Setup({ mode }: { mode: Mode }) {
     </>
   );
   return (
-    <Screen footer={footer} style={{ gap: 22 }}>
+    <Screen footer={footer} style={{ gap: 14 }}>
       <Stack.Screen
         options={{
           headerRight: () => (
@@ -252,7 +252,7 @@ export function Setup({ mode }: { mode: Mode }) {
         }}
       />
       <Players name={name} setName={setName} />
-      <View style={{ gap: 13 }}>
+      <View style={{ gap: 10 }}>
         <View style={[line, { justifyContent: 'space-between' }]}>
           <Txt accessibilityRole="header" size={26} weight="display">
             Round rules
