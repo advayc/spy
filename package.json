@@ -32,7 +32,6 @@
     "expo-router": "~58.1.1",
     "expo-screen-capture": "~58.0.6",
     "expo-splash-screen": "~58.0.15",
-    "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
     "expo-updates": "~58.0.24",
     "lucide-react-native": "^1.94.0",

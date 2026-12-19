@@ -350,6 +350,29 @@ test('an edited copy of a retired duplicate cannot overwrite an unrelated word w
   assert.equal(cards.filter((card) => card.text === 'Train Station').length, 1);
 });
 
+test('merged copies retain the last play and respect deletions without hiding a personal edit', () => {
+  const profile = migrateLegacy(
+    {
+      'spy-topics-storage': {
+        state: {
+          topics: [{ id: '22', category: 'locations', name: 'Our station', roles: [] }],
+          deletedBuiltinTopicIds: ['187', 'hobby_052'],
+          recentlyUsedTopicTimestamps: { '22': 7, '187': 15, food_050: 25 },
+        },
+      },
+      'range-topics-storage': { state: { deletedBuiltinQuestionIds: ['countries-visited-travel'] } },
+      'range-game-storage': { state: { usedQuestionIds: ['tv-shows-watching-ent'] } },
+    },
+    100,
+  );
+  assert.ok(profile.libraries.spy.removed.includes('hobby_020'));
+  assert.ok(!profile.libraries.spy.removed.includes('22'));
+  assert.equal(profile.history.spy['22'], 15);
+  assert.equal(profile.history.spy.food_004, 25);
+  assert.ok(profile.libraries.range.removed.includes('countries-visited'));
+  assert.equal(profile.history.range['tv-shows-watching'], 100);
+});
+
 test('spy limits agree with setup before players have been added', async () => {
   const store = createGameStore({ getItem: async () => null, setItem: async () => {} });
   const api = store.getState();

@@ -3,7 +3,6 @@ import { View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
 import { Stack } from 'expo-router/stack';
-import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import { useFonts } from 'expo-font';
 import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold';
@@ -34,9 +33,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }} onLayout={() => SplashScreen.hide()}>
       <SpyTheme.Provider value={t}>
         <ThemeProvider value={t.dark ? DarkTheme : DefaultTheme}>
-          <StatusBar style={t.dark ? 'light' : 'dark'} />
           <Stack
             screenOptions={{
+              statusBarStyle: t.dark ? 'light' : 'dark',
               header: (props) => <NavHeader {...props} />,
               contentStyle: { backgroundColor: t.bg },
             }}

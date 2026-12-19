@@ -229,6 +229,28 @@ export const legacyKeys = [
 ] as const;
 type Legacy = Partial<Record<(typeof legacyKeys)[number], unknown>>;
 
+// Each of these cards had a second copy with a different ID in the same
+// category. Match the retained ID exactly so an old collision in a different
+// category cannot hide another card that happens to share its numeric prefix.
+const mergedCopies: Record<Mode, Map<string, string>> = {
+  spy: new Map([
+    ['129', '159'],
+    ['22', '187'],
+    ['18', '188'],
+    ['17', '190'],
+    ['household_081', 'household_082'],
+    ['hobby_020', 'hobby_052'],
+    ['food_008', 'food_027'],
+    ['food_004', 'food_050'],
+    ['animals_004', 'animals_014'],
+    ['animals_006', 'animals_038'],
+  ]),
+  range: new Map([
+    ['countries-visited', 'countries-visited-travel'],
+    ['tv-shows-watching', 'tv-shows-watching-ent'],
+  ]),
+};
+
 // v1 stored the entire word list. Several unrelated cards shared an ID, even in
 // the same category. Match those by the original role list, which v1 never edited.
 function migrateWords(value: unknown): Card[] {
@@ -319,12 +341,18 @@ export function migrateLegacy(legacy: Legacy, now = Date.now()) {
     const deleted = new Set(
       strings(mode === 'spy' ? topics.deletedBuiltinTopicIds : questions.deletedBuiltinQuestionIds),
     );
+    const edited = new Set(profile.libraries[mode].cards.map((card) => card.id));
     for (const card of originals[mode].cards) {
       const oldId = card.id.split(':')[0];
-      if (deleted.has(oldId)) profile.libraries[mode].removed.push(card.id);
-      if (used[oldId]) profile.history[mode][card.id] = used[oldId];
+      const copy = mergedCopies[mode].get(card.id);
+      if (deleted.has(oldId) || (copy && deleted.has(copy) && !edited.has(card.id)))
+        profile.libraries[mode].removed.push(card.id);
+      const latest = Math.max(used[oldId] ?? 0, copy ? (used[copy] ?? 0) : 0);
+      if (latest > 0) profile.history[mode][card.id] = latest;
     }
-    for (const c of profile.libraries[mode].cards) if (used[c.id]) profile.history[mode][c.id] = used[c.id];
+    for (const id of edited) {
+      if (used[id] && !profile.history[mode][id]) profile.history[mode][id] = used[id];
+    }
     profile.options[mode] = readOptions(mode === 'spy' ? classic : range, profile.options[mode]);
   }
   return profile;

@@ -118,7 +118,9 @@ export default function Home() {
   const gap = short ? 12 : 16;
   return (
     <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
+      // This full-screen route already pads all four edges using the safe area.
+      contentInsetAdjustmentBehavior="never"
+      automaticallyAdjustContentInsets={false}
       style={{ flex: 1, backgroundColor: t.bg }}
       contentContainerStyle={{
         flexGrow: 1,
