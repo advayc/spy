@@ -1,4 +1,9 @@
-import { Topic } from '@/stores/topics-store';
+export interface Topic {
+  id: string;
+  name: string;
+  category: string;
+  roles: string[];
+}
 
 export const defaultTopics: Topic[] = [
   // locations
@@ -634,13 +639,13 @@ export const defaultTopics: Topic[] = [
     roles: ['Clownfish', 'Blue Tang', 'Shark', 'Sea Turtle', 'Pelican', 'Dentist', 'Diver', 'Aquarium Fish']
   },
   {
-    id: '56',
+    id: '56:movies',
     name: 'The Lion King',
     category: 'movies',
     roles: ['Lion Cub', 'Lion King', 'Meerkat', 'Warthog', 'Hyena', 'Mandrill', 'Hornbill', 'Lioness']
   },
   {
-    id: '57',
+    id: '57:movies',
     name: 'Aladdin',
     category: 'movies',
     roles: ['Genie', 'Princess Jasmine', 'Aladdin', 'Jafar', 'Magic Carpet', 'Sultan', 'Agrabah Guard', 'Street Vendor']
@@ -685,7 +690,7 @@ export const defaultTopics: Topic[] = [
     id: '112',
     name: 'Black Panther',
     category: 'movies',
-    roles: ['King/Superhero', 'Princess/Scientist', 'General/Warrior', 'Spy', 'Villain/Rival', 'CIA Agent', 'Tribal Elder', 'Bodyguard']
+    roles: ['King/Superhero', 'Princess/Scientist', 'General/Warrior', 'Intelligence Officer', 'Villain/Rival', 'CIA Agent', 'Tribal Elder', 'Bodyguard']
   },
   {
     id: '113',
@@ -895,7 +900,7 @@ export const defaultTopics: Topic[] = [
     id: '147',
     name: 'Cars 2',
     category: 'movies',
-    roles: ['Spy', 'Racer', 'Villain', 'Secret Agent', 'Inventor', 'Queen', 'Mechanic', 'Rival']
+    roles: ['Intelligence Officer', 'Racer', 'Villain', 'Secret Agent', 'Inventor', 'Queen', 'Mechanic', 'Rival']
   },
   {
     id: '148',
@@ -964,284 +969,278 @@ export const defaultTopics: Topic[] = [
     roles: ['Mirabel', 'Luisa', 'Isabela', 'Bruno', 'Abuela', 'Julieta', 'Pepa', 'Camilo']
   },
   {
-    id: '159',
-    name: 'Top Gun: Maverick',
-    category: 'movies',
-    roles: ['Maverick', 'Rooster', 'Phoenix', 'Hangman', 'Admiral', 'Enemy Pilot', 'Instructor', 'Mechanic']
-  },
-  {
-    id: '113',
+    id: '113:movies',
     name: 'Turning Red',
     category: 'movies',
     roles: ['Mei Lee', 'Ming Lee', 'Miriam', 'Priya', 'Abby', 'Tyler', '4*Town Member', 'Grandma']
   },
   {
-    id: '114',
+    id: '114:movies',
     name: 'Luca',
     category: 'movies',
     roles: ['Sea Monster Kid', 'Human Friend', 'Vespa Owner', 'Fisherman', 'Grandmother', 'Bully', 'Race Official', 'Gelato Vendor']
   },
   {
-    id: '115',
+    id: '115:movies',
     name: 'The Super Mario Bros. Movie',
     category: 'movies',
     roles: ['Mario', 'Luigi', 'Princess Peach', 'Bowser', 'Toad', 'Donkey Kong', 'Kamek', 'Spike']
   },
   {
-    id: '116',
+    id: '116:movies',
     name: 'Scream',
     category: 'movies',
     roles: ['Final Girl', 'Ghostface', 'Sidney Prescott', 'Gale Weathers', 'Dewey Riley', 'Randy Meeks', 'Killer', 'Victim']
   },
   {
-    id: '117',
+    id: '117:movies',
     name: 'The Menu',
     category: 'movies',
     roles: ['Chef', 'Food Critic', 'Sous Chef', 'Wealthy Diner', 'Young Couple', 'Server', 'Investor', 'Assistant']
   },
   {
-    id: '118',
+    id: '118:movies',
     name: 'Avatar: The Way of Water',
     category: 'movies',
     roles: ['Na\'vi Warrior', 'Marine', 'Metkayina Chief', 'Scientist', 'Pilot', 'Avatar Driver', 'Ocean Creature', 'Military Officer']
   },
   {
-    id: '119',
+    id: '119:movies',
     name: 'Guardians of the Galaxy Vol. 3',
     category: 'movies',
     roles: ['Star-Lord', 'Gamora', 'Rocket', 'Groot', 'Drax', 'Nebula', 'Mantis', 'Adam Warlock']
   },
   {
-    id: '120',
+    id: '120:movies',
     name: 'Thor: Love and Thunder',
     category: 'movies',
     roles: ['Thor', 'Jane Foster', 'Loki', 'Valkyrie', 'Korg', 'Hulk', 'Zeus', 'Hercules']
   },
   {
-    id: '121',
+    id: '121:movies',
     name: 'Doctor Strange in the Multiverse of Madness',
     category: 'movies',
     roles: ['Doctor Strange', 'Scarlet Witch', 'America Chavez', 'Wong', 'Ancient One', 'Illuminati Member', 'Demon', 'Apprentice']
   },
   {
-    id: '122',
+    id: '122:movies',
     name: 'The Flash',
     category: 'movies',
     roles: ['Flash', 'Batman', 'Superman', 'Wonder Woman', 'Cyborg', 'Reverse Flash', 'Iris West', 'Barry Allen']
   },
   {
-    id: '123',
+    id: '123:movies',
     name: 'No Time to Die',
     category: 'movies',
     roles: ['James Bond', 'Moneypenny', 'Q', 'M', 'Villain', 'Ally', 'Spectre Member', 'Scientist']
   },
   {
-    id: '124',
+    id: '124:movies',
     name: 'Dune: Part Two',
     category: 'movies',
     roles: ['Paul Atreides', 'Chani', 'Lady Jessica', 'Baron Harkonnen', 'Feyd-Rautha', 'Stilgar', 'Gurney Halleck', 'Shadout Mapes']
   },
   {
-    id: '125',
+    id: '125:movies',
     name: 'Wonka',
     category: 'movies',
     roles: ['Willy Wonka', 'Noodle', 'Slugworth', 'Mrs. Scrubitt', 'Abacus Crunch', 'Lottie Bell', 'Piper Benz', 'Chief of Police']
   },
   {
-    id: '126',
+    id: '126:movies',
     name: 'Wicked',
     category: 'movies',
     roles: ['Elphaba', 'Glinda', 'Madame Morrible', 'Fiyero', 'Nessarose', 'Boq', 'Doctor Dillamond', 'Witch Hunter']
   },
   {
-    id: '127',
+    id: '127:movies',
     name: 'Joker: Folie à Deux',
     category: 'movies',
     roles: ['Joker', 'Harley Quinn', 'Arkham Guard', 'Lawyer', 'Judge', 'Psychiatrist', 'Journalist', 'Fan']
   },
   {
-    id: '128',
+    id: '128:movies',
     name: 'Deadpool & Wolverine',
     category: 'movies',
     roles: ['Deadpool', 'Wolverine', 'Lady Deadpool', 'Cassandra Nova', 'Paradox', 'Johnny Storm', 'Maria Rambeau', 'Mr. Sinister']
   },
   {
-    id: '129',
+    id: '129:movies',
     name: 'Furiosa: A Mad Max Saga',
     category: 'movies',
     roles: ['Furiosa', 'Immortan Joe', 'Dementus', 'Praetorian Jack', 'Mary Jabassa', 'War Boy', 'Organic Mechanic', 'Vuvalini']
   },
   {
-    id: '130',
+    id: '130:movies',
     name: 'Kingdom of the Planet of the Apes',
     category: 'movies',
     roles: ['Ape Leader', 'Human Survivor', 'Ape Scientist', 'Human Rebel', 'Ape Warrior', 'Human Child', 'Elder Ape', 'Human Soldier']
   },
   {
-    id: '131',
+    id: '131:movies',
     name: 'Alien: Romulus',
     category: 'movies',
     roles: ['Space Colonist', 'Android', 'Xenomorph', 'Corporation Rep', 'Engineer', 'Medic', 'Pilot', 'Security Officer']
   },
   {
-    id: '132',
+    id: '132:movies',
     name: 'Beetlejuice Beetlejuice',
     category: 'movies',
     roles: ['Beetlejuice', 'Lydia', 'Astrid', 'Delores', 'Charles', 'Barbara Maitland', 'Adam Maitland', 'Ghost']
   },
   {
-    id: '133',
+    id: '133:movies',
     name: 'Venom: The Last Dance',
     category: 'movies',
     roles: ['Venom', 'Eddie Brock', 'Carnage', 'Shriek', 'Riot', 'Lasher', 'Agony', 'Phage']
   },
   {
-    id: '134',
+    id: '134:movies',
     name: 'Sonic the Hedgehog 3',
     category: 'movies',
     roles: ['Sonic', 'Tails', 'Knuckles', 'Shadow', 'Dr. Robotnik', 'Tom Wachowski', 'Maddie Wachowski', 'Agent Stone']
   },
   {
-    id: '135',
+    id: '135:movies',
     name: 'Moana 2',
     category: 'movies',
     roles: ['Moana', 'Maui', 'Heihei', 'Tala', 'Sina', 'Tamatoa', 'Ocean Spirit', 'Villager']
   },
   {
-    id: '136',
+    id: '136:movies',
     name: 'Inside Out 2',
     category: 'movies',
     roles: ['Joy', 'Sadness', 'Anger', 'Fear', 'Disgust', 'Anxiety', 'Envy', 'Ennui']
   },
   {
-    id: '137',
+    id: '137:movies',
     name: 'The Wild Robot',
     category: 'movies',
     roles: ['Robot', 'Fox Kit', 'Goose', 'Bear Cub', 'Raccoon', 'Owl', 'Island Creature', 'Storm']
   },
   {
-    id: '138',
+    id: '138:movies',
     name: 'Wallace & Gromit: Vengeance Most Fowl',
     category: 'movies',
     roles: ['Inventor', 'Dog', 'Chicken', 'Villain', 'Shopkeeper', 'Police Officer', 'Baker', 'Neighbor']
   },
   {
-    id: '139',
+    id: '139:movies',
     name: 'Paddington in Peru',
     category: 'movies',
     roles: ['Bear', 'Aunt', 'Uncle', 'Hunter', 'Guide', 'Chef', 'Journalist', 'Local']
   },
   {
-    id: '140',
+    id: '140:movies',
     name: 'The Garfield Movie',
     category: 'movies',
     roles: ['Cat', 'Dog', 'Owner', 'Vet', 'Journalist', 'Chef', 'Tour Guide', 'Tourist']
   },
   {
-    id: '141',
+    id: '141:movies',
     name: 'Mufasa: The Lion King',
     category: 'movies',
     roles: ['Young Mufasa', 'Adult Mufasa', 'Scar', 'Sarabi', 'Rafiki', 'Zazu', 'Simba', 'Nala']
   },
   {
-    id: '142',
+    id: '142:movies',
     name: 'Gladiator II',
     category: 'movies',
     roles: ['Gladiator', 'Emperor', 'Senator', 'Slave', 'Arena Master', 'Tribune', 'Merchant', 'Priest']
   },
   {
-    id: '143',
+    id: '143:movies',
     name: 'Wicked: Part Two',
     category: 'movies',
     roles: ['Elphaba', 'Glinda', 'Fiyero', 'Nessarose', 'Boq', 'Madame Morrible', 'Doctor Dillamond', 'Witch Hunter']
   },
   {
-    id: '144',
+    id: '144:movies',
     name: 'Superman',
     category: 'movies',
     roles: ['Superman', 'Lois Lane', 'Lex Luthor', 'Jimmy Olsen', 'Perry White', 'General Zod', 'Martha Kent', 'Jonathan Kent']
   },
   {
-    id: '145',
+    id: '145:movies',
     name: 'Wonder Woman 3',
     category: 'movies',
     roles: ['Wonder Woman', 'Steve Trevor', 'Cheetah', 'Etta Candy', 'Antiope', 'Hippolyta', 'Ares', 'Doctor Poison']
   },
   {
-    id: '146',
+    id: '146:movies',
     name: 'Aquaman and the Lost Kingdom',
     category: 'movies',
     roles: ['Aquaman', 'Mera', 'Black Manta', 'Orm', 'Atlanna', 'Nuidis Vulko', 'Ocean Master', 'Karathen']
   },
   {
-    id: '147',
+    id: '147:movies',
     name: 'The Suicide Squad',
     category: 'movies',
     roles: ['Harley Quinn', 'Bloodsport', 'Peacemaker', 'King Shark', 'Ratcatcher', 'Polka-Dot Man', 'Rick Flag', 'Amanda Waller']
   },
   {
-    id: '148',
+    id: '148:movies',
     name: 'Birds of Prey',
     category: 'movies',
     roles: ['Harley Quinn', 'Black Canary', 'Huntress', 'Renée Montoya', 'Roman Sionis', 'Victor Zsasz', 'Cassandra Cain', 'Dinah Lance']
   },
   {
-    id: '149',
+    id: '149:movies',
     name: 'Jumanji: Welcome to the Jungle',
     category: 'movies',
     roles: ['Teenager', 'Professor', 'Fridge', 'Mouse', 'Video Game Character', 'Explorer', 'Cartographer', 'Zoologist']
   },
   {
-    id: '150',
+    id: '150:movies',
     name: 'Jungle Cruise',
     category: 'movies',
     roles: ['River Guide', 'Botanist', 'Explorer', 'Treasure Hunter', 'Local Guide', 'Ship Captain', 'Archaeologist', 'Adventurer']
   },
   {
-    id: '151',
+    id: '151:movies',
     name: 'The Lost City',
     category: 'movies',
     roles: ['Romance Author', 'Model', 'Publisher', 'Chloe\'s Sister', 'Treasure Hunter', 'Journalist', 'Local Guide', 'Archaeologist']
   },
   {
-    id: '152',
+    id: '152:movies',
     name: 'Bullet Train',
     category: 'movies',
     roles: ['Assassin', 'Target', 'Bodyguard', 'Elderly Man', 'Mother', 'Son', 'Gangster', 'Interpol Agent']
   },
   {
-    id: '153',
+    id: '153:movies',
     name: 'Poor Things',
     category: 'movies',
     roles: ['Young Woman', 'Scientist', 'Lawyer', 'Godwin Baxter', 'Bella Baxter', 'Max McCandles', 'Mrs. Prim', 'Duncan Wedderburn']
   },
   {
-    id: '154',
+    id: '154:movies',
     name: 'Anatomy of a Fall',
     category: 'movies',
     roles: ['Writer', 'Husband', 'Son', 'Lawyer', 'Detective', 'Journalist', 'Neighbor', 'Expert Witness']
   },
   {
-    id: '155',
+    id: '155:movies',
     name: 'Killers of the Flower Moon',
     category: 'movies',
     roles: ['Oil Baron', 'Native American', 'FBI Agent', 'Lawyer', 'Journalist', 'Doctor', 'Farmer', 'Politician']
   },
   // tv shows
   {
-    id: '156',
+    id: '156:tv-shows',
     name: 'Friends',
     category: 'tv-shows',
     roles: ['Coffee Shop Regular', 'Waiter', 'Actor', 'Masseuse', 'Paleontologist', 'Chef', 'Fashion Executive', 'Statistician']
   },
   {
-    id: '157',
+    id: '157:tv-shows',
     name: 'The Office',
     category: 'tv-shows',
     roles: ['Regional Manager', 'Salesperson', 'Receptionist', 'Accountant', 'HR Representative', 'Warehouse Worker', 'Temp', 'Corporate Executive']
   },
   {
-    id: '158',
+    id: '158:tv-shows',
     name: 'iCarly',
     category: 'tv-shows',
     roles: ['Web Show Host', 'Technical Producer', 'Artist Friend', 'Principal', 'Doorman', 'Teacher', 'Sibling', 'Parent']
@@ -1295,7 +1294,7 @@ export const defaultTopics: Topic[] = [
     roles: ['Architect', 'Lawyer', 'Kindergarten Teacher', 'Bartender', 'News Anchor', 'Robin', 'Barney', 'Ted']
   },
   {
-    id: '114',
+    id: '114:tv-shows',
     name: 'Modern Family',
     category: 'tv-shows',
     roles: ['Family Patriarch', 'Real Estate Agent', 'Philanthropist', 'College Student', 'Physical Therapist', 'Housekeeper', 'Pilot', 'Lawyer']
@@ -1349,315 +1348,315 @@ export const defaultTopics: Topic[] = [
     roles: ['Tech CEO', 'Social Media User', 'AI', 'Gamer', 'Politician', 'Journalist', 'Programmer', 'Virtual Reality User']
   },
   {
-    id: '123',
+    id: '123:tv-shows',
     name: 'Attack on Titan',
     category: 'tv-shows',
     roles: ['Survey Corps Member', 'Titan Shifter', 'Commander', 'Scientist', 'Military Police', 'Garrison Soldier', 'Trainee', 'Civilian']
   },
   {
-    id: '124',
+    id: '124:tv-shows',
     name: 'The Boys',
     category: 'tv-shows',
     roles: ['Vigilante Leader', 'Superhero', 'CIA Handler', 'Corporate Exec', 'British Butcher', 'Frenchie', 'Mother\'s Milk', 'The Female']
   },
   {
-    id: '125',
+    id: '125:tv-shows',
     name: 'Cobra Kai',
     category: 'tv-shows',
     roles: ['Karate Sensei', 'Rival Sensei', 'Student', 'Teen Fighter', 'Parent', 'Tournament Organizer', 'Friend', 'Bully']
   },
   {
-    id: '126',
+    id: '126:tv-shows',
     name: 'Squid Game',
     category: 'tv-shows',
     roles: ['Contestant', 'Masked Guard', 'Front Man', 'VIP Observer', 'Game Designer', 'Recruiter', 'Police Officer', 'Debtor']
   },
   {
-    id: '127',
+    id: '127:tv-shows',
     name: 'WandaVision',
     category: 'tv-shows',
     roles: ['Superhero Witch', 'Android Husband', 'Neighbor Witch', 'S.W.O.R.D Agent', 'Director', 'Scientist', 'Twin Child', 'Fake Brother']
   },
   {
-    id: '128',
+    id: '128:tv-shows',
     name: 'Fresh Off the Boat',
     category: 'tv-shows',
     roles: ['Restaurant Owner', 'Wife', 'Eldest Son', 'Middle Son', 'Youngest Son', 'Grandmother', 'Neighbor', 'School Friend']
   },
   {
-    id: '129',
+    id: '129:tv-shows',
     name: 'Full House',
     category: 'tv-shows',
     roles: ['Widower Father', 'Rock Star Uncle', 'Comedian Best Friend', 'Eldest Daughter', 'Middle Daughter', 'Youngest Daughter', 'Baby', 'Neighbor Kid']
   },
   {
-    id: '130',
+    id: '130:tv-shows',
     name: 'Beyblade',
     category: 'tv-shows',
     roles: ['Beyblade Player', 'Rival Player', 'Team Member', 'Coach', 'Scientist', 'Commentator', 'Villain', 'Mechanic']
   },
   {
-    id: '131',
+    id: '131:tv-shows',
     name: 'Prison Break',
     category: 'tv-shows',
     roles: ['Structural Engineer', 'Prison Inmate', 'Doctor', 'Guard', 'Lawyer', 'FBI Agent', 'Conspirator', 'Brother']
   },
   {
-    id: '132',
+    id: '132:tv-shows',
     name: 'Avatar: The Last Airbender',
     category: 'tv-shows',
     roles: ['Airbender Avatar', 'Waterbender', 'Boomerang Warrior', 'Blind Earthbender', 'Fire Prince', 'Fire Lord', 'Uncle', 'Animal Companion']
   },
   {
-    id: '133',
+    id: '133:tv-shows',
     name: 'Victorious',
     category: 'tv-shows',
     roles: ['Aspiring Singer', 'Talented Actor', 'Puppeteer', 'Tech Whiz', 'Teacher', 'Principal', 'Mean Girl', 'Musician']
   },
   // pop culture
   {
-    id: '134',
+    id: '134:pop-culture',
     name: 'Marvel Universe',
     category: 'pop-culture',
     roles: ['Superhero', 'Villain', 'S.H.I.E.L.D. Agent', 'Civilian', 'Scientist', 'Reporter', 'Government Official', 'Sidekick']
   },
   {
-    id: '135',
+    id: '135:pop-culture',
     name: 'DC Universe',
     category: 'pop-culture',
     roles: ['Superhero', 'Supervillain', 'Commissioner', 'Reporter', 'Billionaire', 'Alien', 'Amazonian', 'Speedster']
   },
   {
-    id: '136',
+    id: '136:pop-culture',
     name: 'Pokemon',
     category: 'pop-culture',
     roles: ['Pokemon Trainer', 'Gym Leader', 'Pokemon', 'Professor', 'Team Rocket', 'Nurse Joy', 'Officer Jenny', 'Elite Four']
   },
   {
-    id: '137',
+    id: '137:pop-culture',
     name: 'Disney Princesses',
     category: 'pop-culture',
     roles: ['Princess', 'Prince', 'Villain', 'Fairy Godmother', 'Sidekick Animal', 'King', 'Queen', 'Witch']
   },
   {
-    id: '138',
+    id: '138:pop-culture',
     name: 'Hogwarts',
     category: 'pop-culture',
     roles: ['Gryffindor Student', 'Slytherin Student', 'Hufflepuff Student', 'Ravenclaw Student', 'Professor', 'Ghost', 'House Elf', 'Headmaster']
   },
   {
-    id: '139',
+    id: '139:pop-culture',
     name: 'Star Trek',
     category: 'pop-culture',
     roles: ['Captain', 'First Officer', 'Engineer', 'Doctor', 'Security Officer', 'Communications Officer', 'Alien', 'Red Shirt']
   },
   {
-    id: '140',
+    id: '140:pop-culture',
     name: 'Anime Convention',
     category: 'pop-culture',
     roles: ['Cosplayer', 'Anime Fan', 'Voice Actor', 'Vendor', 'Security', 'Photographer', 'Manga Artist', 'Convention Staff']
   },
   {
-    id: '141',
+    id: '141:pop-culture',
     name: 'Social Media',
     category: 'pop-culture',
     roles: ['Influencer', 'Follower', 'Troll', 'Content Creator', 'Moderator', 'Advertiser', 'Algorithm', 'Viral Video Star']
   },
   {
-    id: '142',
+    id: '142:pop-culture',
     name: 'Gaming Community',
     category: 'pop-culture',
     roles: ['Pro Gamer', 'Streamer', 'Game Developer', 'Viewer', 'Moderator', 'Sponsor', 'Tournament Organizer', 'Casual Player']
   },
   {
-    id: '143',
+    id: '143:pop-culture',
     name: 'Comic Con',
     category: 'pop-culture',
     roles: ['Cosplayer', 'Comic Artist', 'Celebrity Guest', 'Fan', 'Vendor', 'Security', 'Photographer', 'Panel Moderator']
   },
   {
-    id: '144',
+    id: '144:pop-culture',
     name: 'TikTok',
     category: 'pop-culture',
     roles: ['Content Creator', 'Dancer', 'Comedian', 'Viewer', 'Algorithm', 'Brand Partner', 'Viral Trend Starter', 'Comment Troll']
   },
   {
-    id: '145',
+    id: '145:pop-culture',
     name: 'Netflix Binge',
     category: 'pop-culture',
     roles: ['Binge Watcher', 'Show Creator', 'Actor', 'Netflix Algorithm', 'Critic', 'Casual Viewer', 'Subscription Sharer', 'Skip Intro Clicker']
   },
   {
-    id: '146',
+    id: '146:pop-culture',
     name: 'Memes',
     category: 'pop-culture',
     roles: ['Meme Creator', 'Viral Sensation', 'Reddit User', 'Instagram Memer', 'Boomer', 'Gen Z', 'Millennial', 'Normie']
   },
   {
-    id: '147',
+    id: '147:pop-culture',
     name: 'YouTube',
     category: 'pop-culture',
     roles: ['YouTuber', 'Subscriber', 'Hater', 'Sponsor', 'Editor', 'Thumbnail Designer', 'Algorithm', 'Comment Section Warrior']
   },
   {
-    id: '148',
+    id: '148:pop-culture',
     name: 'Fortnite',
     category: 'pop-culture',
     roles: ['Pro Player', 'Casual Gamer', 'Streamer', 'Skin Collector', 'Default Skin', 'Victory Royale Winner', 'Storm Victim', 'Builder']
   },
   {
-    id: '149',
+    id: '149:pop-culture',
     name: 'K-Pop',
     category: 'pop-culture',
     roles: ['Idol', 'Fan', 'Producer', 'Choreographer', 'Trainee', 'Music Video Director', 'Sasaeng Fan', 'Anti-Fan']
   },
   {
-    id: '150',
+    id: '150:pop-culture',
     name: 'Cryptocurrency',
     category: 'pop-culture',
     roles: ['Bitcoin Maximalist', 'Day Trader', 'HODLER', 'Miner', 'Scammer', 'Whale', 'Paper Hands', 'Diamond Hands']
   },
   {
-    id: '151',
+    id: '151:pop-culture',
     name: 'Among Us',
     category: 'pop-culture',
-    roles: ['Crewmate', 'Impostor', 'Emergency Meeting Caller', 'Task Completer', 'Vent User', 'Sus Player', 'Detective', 'Silent Player']
+    roles: ['Crewmate', 'Engineer', 'Emergency Meeting Caller', 'Task Completer', 'Vent User', 'Sus Player', 'Detective', 'Silent Player']
   },
   {
-    id: '152',
+    id: '152:pop-culture',
     name: 'Minecraft',
     category: 'pop-culture',
     roles: ['Builder', 'Miner', 'Redstone Engineer', 'PvP Player', 'Speedrunner', 'Modder', 'Server Admin', 'Griefer']
   },
   {
-    id: '153',
+    id: '153:pop-culture',
     name: 'Twitch',
     category: 'pop-culture',
     roles: ['Streamer', 'Viewer', 'Moderator', 'Subscriber', 'Donator', 'Troll', 'Emote Spammer', 'Raid Leader']
   },
   {
-    id: '154',
+    id: '154:pop-culture',
     name: 'Super Bowl',
     category: 'pop-culture',
     roles: ['Quarterback', 'Coach', 'Fan', 'Cheerleader', 'Commentator', 'Comedian', 'Advertiser', 'Party Host']
   },
   {
-    id: '155',
+    id: '155:pop-culture',
     name: 'Olympics',
     category: 'pop-culture',
     roles: ['Athlete', 'Coach', 'Spectator', 'Journalist', 'Sponsor', 'Volunteer', 'Medalist', 'Trainer']
   },
   {
-    id: '156',
+    id: '156:pop-culture',
     name: 'Grammy Awards',
     category: 'pop-culture',
     roles: ['Musician', 'Producer', 'Fan', 'Journalist', 'Presenter', 'Record Label Exec', 'Backstage Crew', 'Celebrity Guest']
   },
   {
-    id: '157',
+    id: '157:pop-culture',
     name: 'Met Gala',
     category: 'pop-culture',
     roles: ['Celebrity', 'Designer', 'Fashion Critic', 'Photographer', 'VIP Guest', 'Security', 'Stylist', 'Curator']
   },
   {
-    id: '158',
+    id: '158:pop-culture',
     name: 'Coachella',
     category: 'pop-culture',
     roles: ['Headliner', 'Festival Goer', 'Vendor', 'Security', 'Photographer', 'Camping Enthusiast', 'DJ', 'VIP']
   },
   // events
   {
-    id: '159',
+    id: '159:events',
     name: 'Wedding',
     category: 'events',
     roles: ['Bride', 'Groom', 'Best Man', 'Maid of Honor', 'Wedding Planner', 'Photographer', 'DJ', 'Caterer']
   },
   {
-    id: '160',
+    id: '160:events',
     name: 'Birthday Party',
     category: 'events',
     roles: ['Birthday Person', 'Party Guest', 'Parent', 'Entertainer', 'Photographer', 'Caterer', 'Gift Giver', 'Party Crasher']
   },
   {
-    id: '161',
+    id: '161:events',
     name: 'Corporate Party',
     category: 'events',
     roles: ['CEO', 'Employee', 'HR Manager', 'Caterer', 'Security', 'Photographer', 'DJ', 'Intern']
   },
   {
-    id: '162',
+    id: '162:events',
     name: 'Music Festival',
     category: 'events',
     roles: ['Headliner', 'Opening Act', 'Festival Goer', 'Security Guard', 'Sound Engineer', 'Vendor', 'Photographer', 'Stage Manager']
   },
   {
-    id: '163',
+    id: '163:events',
     name: 'Graduation Ceremony',
     category: 'events',
     roles: ['Graduate', 'Family Member', 'Principal', 'Valedictorian', 'Photographer', 'Security', 'Usher', 'Faculty']
   },
   {
-    id: '164',
+    id: '164:events',
     name: 'Halloween Party',
     category: 'events',
     roles: ['Vampire', 'Witch', 'Ghost', 'Zombie', 'Superhero', 'Party Host', 'Trick-or-Treater', 'Costume Judge']
   },
   {
-    id: '165',
+    id: '165:events',
     name: 'Christmas Party',
     category: 'events',
     roles: ['Santa Claus', 'Elf', 'Reindeer', 'Party Guest', 'Gift Giver', 'Carol Singer', 'Photographer', 'Caterer']
   },
   {
-    id: '166',
+    id: '166:events',
     name: 'New Year\'s Eve Party',
     category: 'events',
     roles: ['Party Host', 'Midnight Kisser', 'Resolution Maker', 'Champagne Popper', 'DJ', 'Security', 'Designated Driver', 'Party Crasher']
   },
   {
-    id: '167',
+    id: '167:events',
     name: 'Baby Shower',
     category: 'events',
     roles: ['Expecting Mother', 'Father-to-be', 'Grandmother', 'Best Friend', 'Party Planner', 'Gift Giver', 'Game Host', 'Photographer']
   },
   {
-    id: '168',
+    id: '168:events',
     name: 'Retirement Party',
     category: 'events',
     roles: ['Retiree', 'Boss', 'Coworker', 'Family Member', 'HR Representative', 'Caterer', 'Speech Giver', 'Gift Presenter']
   },
   {
-    id: '169',
+    id: '169:events',
     name: 'Prom Night',
     category: 'events',
     roles: ['Prom King', 'Prom Queen', 'Student', 'Chaperone', 'DJ', 'Photographer', 'Limo Driver', 'Wallflower']
   },
   {
-    id: '170',
+    id: '170:events',
     name: 'Sporting Event',
     category: 'events',
     roles: ['Athlete', 'Coach', 'Referee', 'Fan', 'Commentator', 'Cheerleader', 'Mascot', 'Vendor']
   },
   {
-    id: '171',
+    id: '171:events',
     name: 'Art Gallery Opening',
     category: 'events',
     roles: ['Artist', 'Gallery Owner', 'Art Critic', 'Collector', 'Curator', 'Waiter', 'Security Guard', 'Journalist']
   },
   {
-    id: '172',
+    id: '172:events',
     name: 'Charity Gala',
     category: 'events',
     roles: ['Philanthropist', 'Celebrity Guest', 'Auctioneer', 'Donor', 'Organizer', 'Waiter', 'Photographer', 'Volunteer']
   },
   {
-    id: '173',
+    id: '173:events',
     name: 'Book Launch',
     category: 'events',
     roles: ['Author', 'Publisher', 'Literary Agent', 'Book Critic', 'Fan', 'Bookstore Owner', 'Journalist', 'Photographer']
   },
   {
-    id: '174',
+    id: '174:events',
     name: 'Food Festival',
     category: 'events',
     roles: ['Celebrity Chef', 'Food Critic', 'Vendor', 'Food Blogger', 'Hungry Visitor', 'Judge', 'Organizer', 'Local Restaurant Owner']
@@ -1736,28 +1735,10 @@ export const defaultTopics: Topic[] = [
       roles: ['Marine Biologist', 'Visitor', 'Tour Guide', 'Security', 'Cashier', 'Janitor', 'Photographer', 'Child']
     },
     {
-      id: '187',
-      name: 'Train Station',
-      category: 'locations',
-      roles: ['Train Conductor', 'Passenger', 'Ticket Inspector', 'Vendor', 'Security', 'Janitor', 'Lost Traveler', 'Mechanic']
-    },
-    {
-      id: '188',
-      name: 'Amusement Park',
-      category: 'locations',
-      roles: ['Ride Operator', 'Visitor', 'Mascot', 'Security', 'Vendor', 'Maintenance Worker', 'Photographer', 'Child']
-    },
-    {
       id: '189',
       name: 'Mountain Cabin',
       category: 'locations',
       roles: ['Hiker', 'Caretaker', 'Guest', 'Chef', 'Guide', 'Wildlife Expert', 'Photographer', 'Child']
-    },
-    {
-      id: '190',
-      name: 'Zoo',
-      category: 'locations',
-      roles: ['Zookeeper', 'Visitor', 'Tour Guide', 'Security', 'Vendor', 'Veterinarian', 'Photographer', 'Child']
     },
     {
       id: '191',
@@ -1791,7 +1772,7 @@ export const defaultTopics: Topic[] = [
     },
   // famous ppl
   {
-    id: '186',
+    id: '186:famous-people',
     name: 'Mark Zuckerberg',
     category: 'famous-people',
     roles: ['CEO', 'Programmer', 'Investor', 'Philanthropist', 'Board Member', 'Entrepreneur', 'Public Speaker', 'Security']
@@ -1809,7 +1790,7 @@ export const defaultTopics: Topic[] = [
     roles: ['CEO', 'Investor', 'Philanthropist', 'Entrepreneur', 'Pilot', 'Author', 'Explorer', 'Public Speaker']
   },
   {
-    id: '189',
+    id: '189:famous-people',
     name: 'Warren Buffett',
     category: 'famous-people',
     roles: ['Investor', 'CEO', 'Philanthropist', 'Businessman', 'Author', 'Teacher', 'Mentor', 'Public Speaker']
@@ -1821,31 +1802,31 @@ export const defaultTopics: Topic[] = [
     roles: ['Philanthropist', 'Investor', 'Author', 'Programmer', 'Entrepreneur', 'Teacher', 'Researcher', 'Public Speaker']
   },
   {
-    id: '191',
+    id: '191:famous-people',
     name: 'Mukesh Ambani',
     category: 'famous-people',
     roles: ['CEO', 'Businessman', 'Investor', 'Philanthropist', 'Chairman', 'Entrepreneur', 'Industrialist', 'Public Speaker']
   },
   {
-    id: '192',
+    id: '192:famous-people',
     name: 'Lionel Messi',
     category: 'famous-people',
     roles: ['Soccer Player', 'Forward', 'Captain', 'Family Man', 'Philanthropist', 'Businessman', 'Brand Ambassador', 'Public Speaker']
   },
   {
-    id: '193',
+    id: '193:famous-people',
     name: 'Cristiano Ronaldo',
     category: 'famous-people',
     roles: ['Soccer Player', 'Forward', 'Captain', 'Philanthropist', 'Businessman', 'Brand Ambassador', 'Entrepreneur', 'Public Speaker']
   },
   {
-    id: '194',
+    id: '194:famous-people',
     name: 'Beyoncé',
     category: 'famous-people',
     roles: ['Singer', 'Performer', 'Producer', 'Entrepreneur', 'Activist', 'Fashion Icon', 'Philanthropist', 'Businesswoman']
   },
   {
-    id: '195',
+    id: '195:famous-people',
     name: 'MrBeast',
     category: 'famous-people',
     roles: ['YouTuber', 'Entrepreneur', 'Philanthropist', 'Content Creator', 'Producer', 'Businessman', 'Influencer', 'Public Speaker']
@@ -2600,779 +2581,779 @@ export const defaultTopics: Topic[] = [
   },
   // sports
   {
-    id: '276',
+    id: '276:sports',
     name: 'Football Stadium',
     category: 'sports',
     roles: ['Player', 'Coach', 'Referee', 'Fan', 'Mascot', 'Commentator', 'Security', 'Photographer']
   },
   {
-    id: '277',
+    id: '277:sports',
     name: 'Basketball Court',
     category: 'sports',
     roles: ['Player', 'Coach', 'Referee', 'Fan', 'Cheerleader', 'Commentator', 'Photographer', 'Water Boy']
   },
   {
-    id: '278',
+    id: '278:sports',
     name: 'Tennis Match',
     category: 'sports',
     roles: ['Player', 'Coach', 'Umpire', 'Ball Boy', 'Fan', 'Commentator', 'Photographer', 'Line Judge']
   },
   {
-    id: '279',
+    id: '279:sports',
     name: 'Swimming Pool',
     category: 'sports',
     roles: ['Swimmer', 'Coach', 'Lifeguard', 'Judge', 'Fan', 'Photographer', 'Pool Maintenance', 'Commentator']
   },
   {
-    id: '280',
+    id: '280:sports',
     name: 'Golf Course',
     category: 'sports',
     roles: ['Golfer', 'Caddie', 'Pro Shop Manager', 'Groundskeeper', 'Fan', 'Commentator', 'Photographer', 'Judge']
   },
   {
-    id: '281',
+    id: '281:sports',
     name: 'Boxing Ring',
     category: 'sports',
     roles: ['Boxer', 'Trainer', 'Referee', 'Fan', 'Corner Man', 'Commentator', 'Photographer', 'Ring Girl']
   },
   {
-    id: '207',
+    id: '207:sports',
     name: 'Ice Hockey Arena',
     category: 'sports',
     roles: ['Player', 'Coach', 'Referee', 'Fan', 'Mascot', 'Commentator', 'Photographer', 'Zamboni Driver']
   },
   {
-    id: '208',
+    id: '208:sports',
     name: 'Baseball Stadium',
     category: 'sports',
     roles: ['Player', 'Coach', 'Umpire', 'Fan', 'Mascot', 'Commentator', 'Photographer', 'Vendor']
   },
   {
-    id: '209',
+    id: '209:sports',
     name: 'Soccer Stadium',
     category: 'sports',
     roles: ['Player', 'Coach', 'Referee', 'Fan', 'Mascot', 'Commentator', 'Photographer', 'Security']
   },
   {
-    id: '210',
+    id: '210:sports',
     name: 'Volleyball Court',
     category: 'sports',
     roles: ['Player', 'Coach', 'Referee', 'Fan', 'Commentator', 'Photographer', 'Scorekeeper', 'Ball Retriever']
   },
   {
-    id: '211',
+    id: '211:sports',
     name: 'Track and Field',
     category: 'sports',
     roles: ['Athlete', 'Coach', 'Judge', 'Fan', 'Commentator', 'Photographer', 'Timer', 'Medical Staff']
   },
   {
-    id: '212',
+    id: '212:sports',
     name: 'Gymnastics Arena',
     category: 'sports',
     roles: ['Gymnast', 'Coach', 'Judge', 'Fan', 'Commentator', 'Photographer', 'Spotter', 'Equipment Manager']
   },
   {
-    id: '213',
+    id: '213:sports',
     name: 'Wrestling Match',
     category: 'sports',
     roles: ['Wrestler', 'Coach', 'Referee', 'Fan', 'Commentator', 'Photographer', 'Medical Staff', 'Timekeeper']
   },
   {
-    id: '214',
+    id: '214:sports',
     name: 'Martial Arts Dojo',
     category: 'sports',
     roles: ['Fighter', 'Sensei', 'Judge', 'Student', 'Parent', 'Photographer', 'Medical Staff', 'Announcer']
   },
   {
-    id: '215',
+    id: '215:sports',
     name: 'Skateboard Park',
     category: 'sports',
     roles: ['Skater', 'Judge', 'Photographer', 'Fan', 'Park Manager', 'Medical Staff', 'Equipment Vendor', 'Security']
   },
   {
-    id: '216',
+    id: '216:sports',
     name: 'Ski Resort',
     category: 'sports',
     roles: ['Skier', 'Instructor', 'Lift Operator', 'Guest', 'Photographer', 'Ski Patrol', 'Equipment Rental', 'Restaurant Staff']
   },
   {
-    id: '217',
+    id: '217:sports',
     name: 'Rock Climbing Gym',
     category: 'sports',
     roles: ['Climber', 'Instructor', 'Belayer', 'Route Setter', 'Guest', 'Photographer', 'Equipment Manager', 'Safety Inspector']
   },
   {
-    id: '218',
+    id: '218:sports',
     name: 'Cycling Race',
     category: 'sports',
     roles: ['Cyclist', 'Coach', 'Judge', 'Fan', 'Commentator', 'Photographer', 'Medical Staff', 'Mechanic']
   },
   {
-    id: '219',
+    id: '219:sports',
     name: 'Marathon Race',
     category: 'sports',
     roles: ['Runner', 'Spectator', 'Volunteer', 'Medical Staff', 'Photographer', 'Commentator', 'Water Station Staff', 'Race Official']
   },
   {
-    id: '220',
+    id: '220:sports',
     name: 'Formula 1 Race',
     category: 'sports',
     roles: ['Driver', 'Mechanic', 'Fan', 'Commentator', 'Photographer', 'Pit Crew', 'Race Official', 'Safety Marshal']
   },
   {
-    id: '221',
+    id: '221:sports',
     name: 'Surfing Competition',
     category: 'sports',
     roles: ['Surfer', 'Judge', 'Photographer', 'Fan', 'Commentator', 'Safety Personnel', 'Equipment Manager', 'Beach Official']
   },
   {
-    id: '222',
+    id: '222:sports',
     name: 'Bowling Alley',
     category: 'sports',
     roles: ['Bowler', 'League Organizer', 'Counter Staff', 'Maintenance', 'Spectator', 'Photographer', 'Pro Shop Manager', 'Food Service']
   },
   {
-    id: '223',
+    id: '223:sports',
     name: 'Badminton Court',
     category: 'sports',
     roles: ['Player', 'Coach', 'Referee', 'Spectator', 'Commentator', 'Photographer', 'Scorekeeper', 'Equipment Manager']
   },
   {
-    id: '224',
+    id: '224:sports',
     name: 'Table Tennis Tournament',
     category: 'sports',
     roles: ['Player', 'Coach', 'Umpire', 'Spectator', 'Commentator', 'Photographer', 'Ball Retriever', 'Tournament Director']
   },
   {
-    id: '225',
+    id: '225:sports',
     name: 'CrossFit Gym',
     category: 'sports',
     roles: ['Athlete', 'Coach', 'Judge', 'Member', 'Photographer', 'Equipment Manager', 'Nutritionist', 'Medical Staff']
   },
   {
-    id: '226',
+    id: '226:sports',
     name: 'Cricket Match',
     category: 'sports',
     roles: ['Batsman', 'Bowler', 'Wicket Keeper', 'Umpire', 'Fan', 'Commentator', 'Coach', 'Physiotherapist']
   },
   {
-    id: '227',
+    id: '227:sports',
     name: 'Rugby Field',
     category: 'sports',
     roles: ['Player', 'Coach', 'Referee', 'Fan', 'Commentator', 'Medical Staff', 'Equipment Manager', 'Security']
   },
   {
-    id: '228',
+    id: '228:sports',
     name: 'Horse Racing Track',
     category: 'sports',
     roles: ['Jockey', 'Trainer', 'Owner', 'Betting Clerk', 'Spectator', 'Commentator', 'Veterinarian', 'Stable Hand']
   },
   {
-    id: '229',
+    id: '229:sports',
     name: 'Tennis Court',
     category: 'sports',
     roles: ['Player', 'Coach', 'Referee', 'Spectator', 'Commentator', 'Photographer', 'Equipment Manager', 'Medical Staff']
   },
   {
-    id: '230',
+    id: '230:sports',
     name: 'Archery Range',
     category: 'sports',
     roles: ['Archer', 'Coach', 'Judge', 'Spectator', 'Equipment Manager', 'Medical Staff', 'Photographer', 'Range Officer']
   },
   {
-    id: '231',
+    id: '231:sports',
     name: 'Horse Riding',
     category: 'sports',
     roles: ['Rider', 'Trainer', 'Groom', 'Veterinarian', 'Spectator', 'Judge', 'Equipment Manager', 'Stable Manager']
   },
   {
-    id: '232',
+    id: '232:sports',
     name: 'Fencing Club',
     category: 'sports',
     roles: ['Fencer', 'Coach', 'Referee', 'Spectator', 'Equipment Manager', 'Medical Staff', 'Judge', 'Scorekeeper']
   },
   {
-    id: '233',
+    id: '233:sports',
     name: 'Triathlon',
     category: 'sports',
     roles: ['Athlete', 'Coach', 'Spectator', 'Medical Staff', 'Transition Official', 'Photographer', 'Volunteer', 'Commentator']
   },
   {
-    id: '234',
+    id: '234:sports',
     name: 'Weightlifting Competition',
     category: 'sports',
     roles: ['Weightlifter', 'Coach', 'Judge', 'Spectator', 'Spotter', 'Medical Staff', 'Equipment Manager', 'Commentator']
   },
   {
-    id: '235',
+    id: '235:sports',
     name: 'Darts Tournament',
     category: 'sports',
     roles: ['Player', 'Referee', 'Spectator', 'Commentator', 'Scorekeeper', 'Equipment Manager', 'Bar Staff', 'Tournament Director']
   },
   {
-    id: '236',
+    id: '236:sports',
     name: 'Cristiano Ronaldo',
     category: 'sports',
     roles: ['Soccer Player', 'Coach', 'Referee', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Teammate']
   },
   {
-    id: '237',
+    id: '237:sports',
     name: 'Serena Williams',
     category: 'sports',
     roles: ['Tennis Player', 'Coach', 'Umpire', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Ball Girl']
   },
   {
-    id: '238',
+    id: '238:sports',
     name: 'Tom Brady',
     category: 'sports',
     roles: ['Quarterback', 'Coach', 'Referee', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Teammate']
   },
   {
-    id: '239',
+    id: '239:sports',
     name: 'Usain Bolt',
     category: 'sports',
     roles: ['Sprinter', 'Coach', 'Judge', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Trainer']
   },
   {
-    id: '240',
+    id: '240:sports',
     name: 'Tiger Woods',
     category: 'sports',
     roles: ['Golfer', 'Caddie', 'Judge', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Golf Pro']
   },
   {
-    id: '241',
+    id: '241:sports',
     name: 'Simone Biles',
     category: 'sports',
     roles: ['Gymnast', 'Coach', 'Judge', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Spotter']
   },
   {
-    id: '242',
+    id: '242:sports',
     name: 'Khabib Nurmagomedov',
     category: 'sports',
     roles: ['MMA Fighter', 'Coach', 'Referee', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Sparring Partner']
   },
   {
-    id: '243',
+    id: '243:sports',
     name: 'Patrick Mahomes',
     category: 'sports',
     roles: ['Quarterback', 'Coach', 'Referee', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Teammate']
   },
   {
-    id: '244',
+    id: '244:sports',
     name: 'Lewis Hamilton',
     category: 'sports',
     roles: ['F1 Driver', 'Mechanic', 'Race Official', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Pit Crew']
   },
   {
-    id: '245',
+    id: '245:sports',
     name: 'Naomi Osaka',
     category: 'sports',
     roles: ['Tennis Player', 'Coach', 'Umpire', 'Fan', 'Agent', 'Photographer', 'Commentator', 'Ball Girl']
   },
   // music
   {
-    id: '246',
+    id: '246:music',
     name: 'Concert Hall',
     category: 'music',
     roles: ['Musician', 'Conductor', 'Audience Member', 'Sound Engineer', 'Photographer', 'Security', 'Usher', 'Stage Manager']
   },
   {
-    id: '247',
+    id: '247:music',
     name: 'Recording Studio',
     category: 'music',
     roles: ['Artist', 'Producer', 'Sound Engineer', 'Session Musician', 'Songwriter', 'Manager', 'Assistant', 'Intern']
   },
   {
-    id: '238',
+    id: '238:music',
     name: 'Music Festival',
     category: 'music',
     roles: ['Performer', 'Fan', 'Security', 'Photographer', 'Vendor', 'Sound Technician', 'Stage Crew', 'Organizer']
   },
   {
-    id: '239',
+    id: '239:music',
     name: 'Opera House',
     category: 'music',
     roles: ['Opera Singer', 'Conductor', 'Audience Member', 'Orchestra Member', 'Stage Hand', 'Costume Designer', 'Usher', 'Critic']
   },
   {
-    id: '240',
+    id: '240:music',
     name: 'Jazz Club',
     category: 'music',
     roles: ['Jazz Musician', 'Singer', 'Audience Member', 'Bartender', 'Sound Engineer', 'Photographer', 'Music Critic', 'Club Owner']
   },
   {
-    id: '241',
+    id: '241:music',
     name: 'Rock Concert',
     category: 'music',
     roles: ['Rock Star', 'Guitarist', 'Fan', 'Security', 'Photographer', 'Roadie', 'Sound Engineer', 'Groupie']
   },
   {
-    id: '242',
+    id: '242:music',
     name: 'Hip-Hop Studio',
     category: 'music',
     roles: ['Rapper', 'Producer', 'DJ', 'Sound Engineer', 'Manager', 'Songwriter', 'Backup Dancer', 'Photographer']
   },
   {
-    id: '243',
+    id: '243:music',
     name: 'Symphony Orchestra',
     category: 'music',
     roles: ['Violinist', 'Conductor', 'Audience Member', 'Cellist', 'Pianist', 'Flutist', 'Photographer', 'Music Director']
   },
   {
-    id: '244',
+    id: '244:music',
     name: 'Country Music Venue',
     category: 'music',
     roles: ['Country Singer', 'Guitarist', 'Fan', 'Bartender', 'Sound Engineer', 'Photographer', 'Line Dancer', 'DJ']
   },
   {
-    id: '245',
+    id: '245:music',
     name: 'Electronic Music Club',
     category: 'music',
     roles: ['DJ', 'Producer', 'Dancer', 'VJ', 'Sound Engineer', 'Photographer', 'Security', 'Promoter']
   },
   {
-    id: '246',
+    id: '246:music:2',
     name: 'Music School',
     category: 'music',
     roles: ['Student', 'Teacher', 'Principal', 'Piano Tuner', 'Janitor', 'Parent', 'Photographer', 'Accompanist']
   },
   {
-    id: '247',
+    id: '247:music:2',
     name: 'Broadway Musical',
     category: 'music',
     roles: ['Actor', 'Singer', 'Dancer', 'Audience Member', 'Director', 'Choreographer', 'Photographer', 'Usher']
   },
   {
-    id: '248',
+    id: '248:music',
     name: 'Karaoke Bar',
     category: 'music',
     roles: ['Singer', 'Audience Member', 'DJ', 'Bartender', 'Photographer', 'Security', 'Waitress', 'Manager']
   },
   {
-    id: '249',
+    id: '249:music',
     name: 'Music Store',
     category: 'music',
     roles: ['Customer', 'Sales Person', 'Manager', 'Guitar Technician', 'Music Teacher', 'Photographer', 'Delivery Person', 'Cashier']
   },
   {
-    id: '250',
+    id: '250:music',
     name: 'Radio Station',
     category: 'music',
     roles: ['DJ', 'Producer', 'Sound Engineer', 'Music Director', 'Intern', 'Photographer', 'Station Manager', 'Advertiser']
   },
   {
-    id: '251',
+    id: '251:music',
     name: 'Choir Practice',
     category: 'music',
     roles: ['Choir Member', 'Conductor', 'Pianist', 'Soloist', 'Music Director', 'Photographer', 'Parent', 'Assistant']
   },
   {
-    id: '252',
+    id: '252:music',
     name: 'Music Video Set',
     category: 'music',
     roles: ['Artist', 'Director', 'Camera Operator', 'Dancer', 'Lighting Technician', 'Makeup Artist', 'Producer', 'Assistant']
   },
   {
-    id: '253',
+    id: '253:music',
     name: 'Blues Bar',
     category: 'music',
     roles: ['Blues Musician', 'Singer', 'Audience Member', 'Bartender', 'Photographer', 'Sound Engineer', 'Harmonica Player', 'Owner']
   },
   {
-    id: '254',
+    id: '254:music',
     name: 'Reggae Festival',
     category: 'music',
     roles: ['Reggae Artist', 'Fan', 'Photographer', 'Security', 'Vendor', 'Sound Technician', 'Stage Manager', 'Dancer']
   },
   {
-    id: '255',
+    id: '255:music',
     name: 'Classical Concert',
     category: 'music',
     roles: ['Pianist', 'Violinist', 'Audience Member', 'Conductor', 'Page Turner', 'Photographer', 'Usher', 'Music Critic']
   },
   {
-    id: '256',
+    id: '256:music',
     name: 'Punk Rock Show',
     category: 'music',
     roles: ['Punk Musician', 'Fan', 'Photographer', 'Security', 'Sound Engineer', 'Roadie', 'Venue Owner', 'Mosher']
   },
   {
-    id: '257',
+    id: '257:music',
     name: 'Folk Music Gathering',
     category: 'music',
     roles: ['Folk Singer', 'Guitarist', 'Audience Member', 'Storyteller', 'Photographer', 'Sound Engineer', 'Organizer', 'Vendor']
   },
   {
-    id: '258',
+    id: '258:music',
     name: 'Music Awards Show',
     category: 'music',
     roles: ['Nominee', 'Presenter', 'Audience Member', 'Photographer', 'Cameraman', 'Producer', 'Security', 'Usher']
   },
   {
-    id: '259',
+    id: '259:music',
     name: 'Acoustic Coffee Shop',
     category: 'music',
     roles: ['Singer-Songwriter', 'Audience Member', 'Barista', 'Photographer', 'Sound Engineer', 'Open Mic Host', 'Customer', 'Manager']
   },
   {
-    id: '260',
+    id: '260:music',
     name: 'Orchestra Pit',
     category: 'music',
     roles: ['Musician', 'Conductor', 'Performer on Stage', 'Audience Member', 'Sound Engineer', 'Photographer', 'Stage Manager', 'Music Director']
   },
   // science
   {
-    id: '261',
+    id: '261:science',
     name: 'Science Laboratory',
     category: 'science',
     roles: ['Scientist', 'Lab Assistant', 'Researcher', 'Graduate Student', 'Lab Manager', 'Safety Officer', 'Equipment Technician', 'Photographer']
   },
   {
-    id: '262',
+    id: '262:science',
     name: 'Space Station',
     category: 'science',
     roles: ['Astronaut', 'Mission Commander', 'Flight Engineer', 'Ground Control', 'Scientist', 'Photographer', 'Medical Officer', 'Communications Specialist']
   },
   {
-    id: '263',
+    id: '263:science',
     name: 'Observatory',
     category: 'science',
     roles: ['Astronomer', 'Telescope Operator', 'Graduate Student', 'Visitor', 'Photographer', 'Data Analyst', 'Maintenance Technician', 'Director']
   },
   {
-    id: '264',
+    id: '264:science',
     name: 'Medical Research Facility',
     category: 'science',
     roles: ['Medical Researcher', 'Lab Technician', 'Test Subject', 'Ethics Committee Member', 'Photographer', 'Data Analyst', 'Lab Manager', 'Graduate Student']
   },
   {
-    id: '265',
+    id: '265:science',
     name: 'Particle Accelerator',
     category: 'science',
     roles: ['Physicist', 'Engineer', 'Technician', 'Visitor', 'Photographer', 'Safety Officer', 'Data Analyst', 'Research Director']
   },
   {
-    id: '266',
+    id: '266:science',
     name: 'Marine Biology Station',
     category: 'science',
     roles: ['Marine Biologist', 'Diver', 'Research Assistant', 'Boat Captain', 'Photographer', 'Equipment Technician', 'Student', 'Station Manager']
   },
   {
-    id: '267',
+    id: '267:science',
     name: 'Chemistry Lab',
     category: 'science',
     roles: ['Chemist', 'Lab Assistant', 'Graduate Student', 'Safety Officer', 'Photographer', 'Equipment Manager', 'Research Director', 'Visiting Scientist']
   },
   {
-    id: '268',
+    id: '268:science',
     name: 'Natural History Museum',
     category: 'science',
     roles: ['Curator', 'Visitor', 'Tour Guide', 'Researcher', 'Photographer', 'Security Guard', 'Janitor', 'Gift Shop Worker']
   },
   {
-    id: '269',
+    id: '269:science',
     name: 'Genetics Lab',
     category: 'science',
     roles: ['Geneticist', 'Lab Technician', 'Bioinformatician', 'Photographer', 'Equipment Specialist', 'Ethics Officer', 'Graduate Student', 'Lab Manager']
   },
   {
-    id: '270',
+    id: '270:science',
     name: 'Weather Station',
     category: 'science',
     roles: ['Meteorologist', 'Weather Observer', 'Data Analyst', 'Equipment Technician', 'Photographer', 'Research Assistant', 'Station Manager', 'Visitor']
   },
   {
-    id: '271',
+    id: '271:science',
     name: 'Archaeological Dig Site',
     category: 'science',
     roles: ['Archaeologist', 'Graduate Student', 'Local Worker', 'Site Director', 'Photographer', 'Conservator', 'Surveyor', 'Security Guard']
   },
   {
-    id: '272',
+    id: '272:science',
     name: 'Nuclear Power Plant',
     category: 'science',
     roles: ['Nuclear Engineer', 'Technician', 'Safety Inspector', 'Security Guard', 'Photographer', 'Plant Manager', 'Control Room Operator', 'Maintenance Worker']
   },
   {
-    id: '273',
+    id: '273:science',
     name: 'Robotics Lab',
     category: 'science',
     roles: ['Robotics Engineer', 'Programmer', 'Technician', 'Graduate Student', 'Photographer', 'Lab Manager', 'Test Subject', 'Visitor']
   },
   {
-    id: '274',
+    id: '274:science',
     name: 'Planetarium',
     category: 'science',
     roles: ['Astronomer', 'Visitor', 'Presenter', 'Technician', 'Photographer', 'Student', 'Teacher', 'Manager']
   },
   {
-    id: '275',
+    id: '275:science',
     name: 'Forensics Lab',
     category: 'science',
     roles: ['Forensic Scientist', 'Lab Technician', 'Detective', 'Photographer', 'Evidence Clerk', 'DNA Analyst', 'Lab Manager', 'Court Reporter']
   },
   {
-    id: '276',
+    id: '276:science',
     name: 'Botanical Garden',
     category: 'science',
     roles: ['Botanist', 'Visitor', 'Gardener', 'Tour Guide', 'Photographer', 'Student', 'Researcher', 'Gift Shop Worker']
   },
   {
-    id: '277',
+    id: '277:science',
     name: 'Seismic Monitoring Station',
     category: 'science',
     roles: ['Seismologist', 'Data Analyst', 'Equipment Technician', 'Photographer', 'Research Assistant', 'Station Manager', 'Emergency Coordinator', 'Visitor']
   },
   {
-    id: '278',
+    id: '278:science',
     name: 'Vaccine Research Center',
     category: 'science',
     roles: ['Immunologist', 'Clinical Researcher', 'Test Subject', 'Lab Technician', 'Photographer', 'Ethics Committee Member', 'Data Manager', 'Research Director']
   },
   {
-    id: '279',
+    id: '279:science',
     name: 'Environmental Research Station',
     category: 'science',
     roles: ['Environmental Scientist', 'Field Researcher', 'Data Collector', 'Photographer', 'Equipment Technician', 'Station Manager', 'Graduate Student', 'Local Guide']
   },
   {
-    id: '280',
+    id: '280:science',
     name: 'Neuroscience Lab',
     category: 'science',
     roles: ['Neuroscientist', 'Research Subject', 'Lab Technician', 'Graduate Student', 'Photographer', 'Equipment Specialist', 'Data Analyst', 'Lab Manager']
   },
   {
-    id: '281',
+    id: '281:science',
     name: 'Solar Observatory',
     category: 'science',
     roles: ['Solar Physicist', 'Observatory Technician', 'Data Analyst', 'Photographer', 'Visitor', 'Graduate Student', 'Equipment Manager', 'Director']
   },
   {
-    id: '282',
+    id: '282:science',
     name: 'Paleontology Dig',
     category: 'science',
     roles: ['Paleontologist', 'Graduate Student', 'Local Worker', 'Site Director', 'Photographer', 'Fossil Preparator', 'Surveyor', 'Security Guard']
   },
   {
-    id: '283',
+    id: '283:science',
     name: 'Quantum Physics Lab',
     category: 'science',
     roles: ['Quantum Physicist', 'Research Assistant', 'Graduate Student', 'Lab Technician', 'Photographer', 'Equipment Specialist', 'Theoretical Physicist', 'Lab Manager']
   },
   {
-    id: '284',
+    id: '284:science',
     name: 'Antarctic Research Base',
     category: 'science',
     roles: ['Research Scientist', 'Base Commander', 'Equipment Technician', 'Cook', 'Photographer', 'Medical Officer', 'Communications Operator', 'Meteorologist']
   },
   {
-    id: '285',
+    id: '285:science',
     name: 'Crystallography Lab',
     category: 'science',
     roles: ['Crystallographer', 'X-ray Technician', 'Graduate Student', 'Photographer', 'Equipment Manager', 'Data Analyst', 'Research Director', 'Lab Assistant']
   },
   // history
   {
-    id: '286',
+    id: '286:history',
     name: 'Medieval Castle',
     category: 'history',
     roles: ['King', 'Queen', 'Knight', 'Peasant', 'Blacksmith', 'Archer', 'Cook', 'Court Jester']
   },
   {
-    id: '287',
+    id: '287:history',
     name: 'Ancient Rome',
     category: 'history',
     roles: ['Emperor', 'Gladiator', 'Senator', 'Slave', 'Centurion', 'Merchant', 'Citizen', 'Chariot Racer']
   },
   {
-    id: '288',
+    id: '288:history',
     name: 'Wild West Town',
     category: 'history',
     roles: ['Sheriff', 'Outlaw', 'Saloon Owner', 'Cowboy', 'Banker', 'Doctor', 'Bartender', 'Town Mayor']
   },
   {
-    id: '289',
+    id: '289:history',
     name: 'Ancient Egypt',
     category: 'history',
     roles: ['Pharaoh', 'Priest', 'Scribe', 'Slave', 'Pyramid Builder', 'Merchant', 'Noble', 'Embalmer']
   },
   {
-    id: '290',
+    id: '290:history',
     name: 'Pirate Ship',
     category: 'history',
     roles: ['Captain', 'First Mate', 'Cook', 'Navigator', 'Gunner', 'Sailor', 'Cabin Boy', 'Prisoner']
   },
   {
-    id: '291',
+    id: '291:history',
     name: 'Victorian London',
     category: 'history',
     roles: ['Gentleman', 'Lady', 'Butler', 'Maid', 'Detective', 'Street Sweeper', 'Merchant', 'Chimney Sweep']
   },
   {
-    id: '292',
+    id: '292:history',
     name: 'Samurai Village',
     category: 'history',
     roles: ['Samurai', 'Daimyo', 'Peasant', 'Monk', 'Blacksmith', 'Geisha', 'Merchant', 'Ronin']
   },
   {
-    id: '293',
+    id: '293:history',
     name: 'Renaissance Italy',
     category: 'history',
     roles: ['Artist', 'Patron', 'Merchant', 'Noble', 'Peasant', 'Priest', 'Scholar', 'Apprentice']
   },
   {
-    id: '294',
+    id: '294:history',
     name: 'Colonial America',
     category: 'history',
     roles: ['Colonial Governor', 'Farmer', 'Blacksmith', 'Merchant', 'Native American', 'Soldier', 'Preacher', 'Indentured Servant']
   },
   {
-    id: '295',
+    id: '295:history',
     name: 'Ancient Greece',
     category: 'history',
     roles: ['Philosopher', 'Citizen', 'Slave', 'Politician', 'Soldier', 'Merchant', 'Athlete', 'Oracle']
   },
   {
-    id: '296',
+    id: '296:history',
     name: 'Stone Age Settlement',
     category: 'history',
     roles: ['Hunter', 'Gatherer', 'Shaman', 'Toolmaker', 'Elder', 'Child', 'Cave Painter', 'Fire Keeper']
   },
   {
-    id: '297',
+    id: '297:history',
     name: '1920s Speakeasy',
     category: 'history',
     roles: ['Bootlegger', 'Flapper', 'Bartender', 'Jazz Musician', 'Police Officer', 'Gangster', 'Customer', 'Singer']
   },
   {
-    id: '298',
+    id: '298:history',
     name: 'World War II Bunker',
     category: 'history',
-    roles: ['General', 'Soldier', 'Radio Operator', 'Medic', 'Resistance Fighter', 'Spy', 'Code Breaker', 'Prisoner of War']
+    roles: ['General', 'Soldier', 'Radio Operator', 'Medic', 'Resistance Fighter', 'Intelligence Officer', 'Code Breaker', 'Prisoner of War']
   },
   {
-    id: '299',
+    id: '299:history',
     name: 'Viking Longhouse',
     category: 'history',
     roles: ['Jarl', 'Viking Warrior', 'Skald', 'Thrall', 'Blacksmith', 'Shield Maiden', 'Trader', 'Seer']
   },
   {
-    id: '300',
+    id: '300:history',
     name: 'Aztec Temple',
     category: 'history',
     roles: ['High Priest', 'Emperor', 'Warrior', 'Scribe', 'Merchant', 'Slave', 'Artisan', 'Farmer']
   },
   {
-    id: '301',
+    id: '301:history',
     name: 'Industrial Revolution Factory',
     category: 'history',
     roles: ['Factory Owner', 'Worker', 'Foreman', 'Child Laborer', 'Union Organizer', 'Engineer', 'Inspector', 'Mechanic']
   },
   {
-    id: '302',
+    id: '302:history',
     name: 'Gold Rush Camp',
     category: 'history',
     roles: ['Prospector', 'Saloon Owner', 'Merchant', 'Sheriff', 'Banker', 'Doctor', 'Claim Jumper', 'Supply Runner']
   },
   {
-    id: '303',
+    id: '303:history',
     name: 'Mongol Encampment',
     category: 'history',
     roles: ['Khan', 'Warrior', 'Horse Trainer', 'Shaman', 'Trader', 'Scout', 'Captive', 'Archer']
   },
   {
-    id: '304',
+    id: '304:history',
     name: 'Ottoman Palace',
     category: 'history',
     roles: ['Sultan', 'Vizier', 'Janissary', 'Eunuch', 'Concubine', 'Scribe', 'Merchant', 'Ambassador']
   },
   {
-    id: '305',
+    id: '305:history',
     name: 'Mayan City',
     category: 'history',
     roles: ['Priest King', 'Astronomer', 'Warrior', 'Scribe', 'Merchant', 'Farmer', 'Artisan', 'Slave']
   },
   {
-    id: '306',
+    id: '306:history',
     name: 'French Revolution',
     category: 'history',
     roles: ['Revolutionary', 'Aristocrat', 'Peasant', 'Executioner', 'Politician', 'Journalist', 'Soldier', 'Citizen']
   },
   {
-    id: '307',
+    id: '307:history',
     name: 'Cold War Berlin',
     category: 'history',
-    roles: ['CIA Agent', 'KGB Spy', 'East German Guard', 'West Berlin Citizen', 'Journalist', 'Smuggler', 'Diplomat', 'Refugee']
+    roles: ['CIA Agent', 'KGB Agent', 'East German Guard', 'West Berlin Citizen', 'Journalist', 'Smuggler', 'Diplomat', 'Refugee']
   },
   {
-    id: '308',
+    id: '308:history',
     name: 'Salem Witch Trials',
     category: 'history',
     roles: ['Accused Witch', 'Judge', 'Puritan Minister', 'Townsperson', 'Accuser', 'Magistrate', 'Witness', 'Executioner']
   },
   {
-    id: '309',
+    id: '309:history',
     name: 'Chinese Imperial Court',
     category: 'history',
     roles: ['Emperor', 'Empress', 'Eunuch', 'Mandarin', 'Concubine', 'Guard', 'Servant', 'Court Physician']
   },
   {
-    id: '310',
+    id: '310:history',
     name: 'Inca Empire',
     category: 'history',
     roles: ['Sapa Inca', 'High Priest', 'Warrior', 'Quipu Keeper', 'Farmer', 'Artisan', 'Messenger', 'Noble']
   },
   // internet
   {
-    id: '311',
+    id: '311:internet',
     name: 'Social Media Office',
     category: 'internet',
     roles: ['Content Creator', 'Social Media Manager', 'Influencer', 'Photographer', 'Video Editor', 'Community Manager', 'Analytics Specialist', 'Brand Manager']
   },
   {
-    id: '312',
+    id: '312:internet',
     name: 'Gaming Tournament',
     category: 'internet',
     roles: ['Pro Gamer', 'Streamer', 'Commentator', 'Fan', 'Tournament Organizer', 'Photographer', 'Sponsor Rep', 'Technical Support']
   },
   {
-    id: '313',
+    id: '313:internet',
     name: 'Tech Startup Office',
     category: 'internet',
     roles: ['CEO', 'Developer', 'Designer', 'Investor', 'Intern', 'Marketing Manager', 'Product Manager', 'Sales Rep']
   },
   {
-    id: '314',
+    id: '314:internet',
     name: 'YouTube Studio',
     category: 'internet',
     roles: ['YouTuber', 'Video Editor', 'Camera Operator', 'Subscriber', 'Sponsor', 'Channel Manager', 'Thumbnail Designer', 'Sound Engineer']
   },
   {
-    id: '315',
+    id: '315:internet',
     name: 'Data Center',
     category: 'internet',
     roles: ['Network Engineer', 'Server Administrator', 'Security Guard', 'Technician', 'Manager', 'Photographer', 'Maintenance Worker', 'Visitor']
   },
   {
-    id: '316',
+    id: '316:internet',
     name: 'Podcast Studio',
     category: 'internet',
     roles: ['Host', 'Co-host', 'Guest', 'Producer', 'Sound Engineer', 'Listener', 'Sponsor', 'Editor']
   },
   {
-    id: '317',
+    id: '317:internet',
     name: 'E-commerce Warehouse',
     category: 'internet',
     roles: ['Warehouse Worker', 'Manager', 'Delivery Driver', 'Customer Service Rep', 'Photographer', 'Quality Control', 'Inventory Specialist', 'Packer']
   },
   {
-    id: '318',
+    id: '318:internet',
     name: 'Streaming Platform Office',
     category: 'internet',
     roles: ['Content Curator', 'Algorithm Engineer', 'UX Designer', 'Data Analyst', 'Customer Support', 'Photographer', 'Product Manager', 'Marketing Specialist']
   },
   {
-    id: '319',
+    id: '319:internet',
     name: 'Cybersecurity Firm',
     category: 'internet',
     roles: ['Ethical Hacker', 'Security Analyst', 'Penetration Tester', 'Cybersecurity Consultant', 'Incident Responder', 'Photographer', 'Research Director', 'Sales Engineer']
@@ -3546,7 +3527,6 @@ export const defaultTopics: Topic[] = [
   { id: 'household_079', name: 'Modem', category: 'household', roles: ['Internet User', 'Tech Support', 'Connection Seeker', 'Online Person', 'Network User', 'Service Subscriber', 'Digital Dependent', 'Communication User'] },
   { id: 'household_080', name: 'Printer', category: 'household', roles: ['Document Printer', 'Student', 'Worker', 'Photo Printer', 'Paper User', 'Ink Replacer', 'Office Person', 'Tech User'] },
   { id: 'household_081', name: 'Calendar', category: 'household', roles: ['Organizer', 'Planner', 'Scheduler', 'Busy Person', 'Date Checker', 'Appointment Keeper', 'Time Manager', 'Event Tracker'] },
-  { id: 'household_082', name: 'Calendar', category: 'household', roles: ['Time Keeper', 'Schedule Follower', 'Date Tracker', 'Organized Person', 'Busy Professional', 'Student', 'Parent', 'Event Planner'] },
   { id: 'household_083', name: 'Picture Frame', category: 'household', roles: ['Memory Keeper', 'Photo Displayer', 'Decorator', 'Family Person', 'Sentimental Person', 'Gift Giver', 'Artist', 'Memory Lover'] },
   { id: 'household_084', name: 'Vase', category: 'household', roles: ['Flower Lover', 'Decorator', 'Homeowner', 'Beauty Seeker', 'Artist', 'Gift Receiver', 'Nature Lover', 'Style Person'] },
   { id: 'household_085', name: 'Candles', category: 'household', roles: ['Ambiance Creator', 'Romantic Person', 'Relaxer', 'Scent Lover', 'Mood Setter', 'Light Creator', 'Atmosphere Maker', 'Cozy Person'] },
@@ -3876,12 +3856,6 @@ export const defaultTopics: Topic[] = [
     name: 'Rubik\'s Cube Solving',
     category: 'hobbies',
     roles: ['Solver', 'Speedcuber', 'Instructor', 'Competition Organizer', 'Cube Designer', 'Puzzle Enthusiast', 'Event Judge', 'Community Leader']
-  },
-  {
-    id: 'hobby_052',
-    name: 'Chess',
-    category: 'hobbies',
-    roles: ['Player', 'Coach', 'Tournament Organizer', 'Puzzle Creator', 'Opening Theorist', 'Endgame Specialist', 'Stream Commentator', 'Chess Author']
   },
   // countries
   {
@@ -4719,12 +4693,6 @@ export const defaultTopics: Topic[] = [
     roles: ['Middle Eastern Chef', 'Chickpea Expert', 'Tahini Maker', 'Restaurant Owner', 'Food Critic', 'Pita Baker', 'Dip Specialist', 'Mediterranean Food Lover']
   },
   {
-    id: 'food_027',
-    name: 'Tacos',
-    category: 'food',
-    roles: ['Mexican Chef', 'Tortilla Maker', 'Meat Specialist', 'Street Vendor', 'Food Critic', 'Salsa Expert', 'Taco Master', 'Mexican Cuisine Lover']
-  },
-  {
     id: 'food_028',
     name: 'Pad Thai',
     category: 'food',
@@ -4856,24 +4824,12 @@ export const defaultTopics: Topic[] = [
     category: 'food',
     roles: ['French Chef', 'Vegetable Expert', 'Stew Master', 'Restaurant Owner', 'Food Critic', 'Herb Specialist', 'Ratatouille Lover', 'French Cuisine Expert']
   },
-  {
-    id: 'food_050',
-    name: 'Pasta',
-    category: 'food',
-    roles: ['Brazilian Chef', 'Grill Master', 'Meat Specialist', 'Restaurant Owner', 'Food Critic', 'Salt Expert', 'Churrasco Lover', 'Brazilian Cuisine Expert']
-  },
   // Additional animals
   {
     id: 'animals_013',
     name: 'Tiger',
     category: 'animals',
     roles: ['Zookeeper', 'Conservationist', 'Tiger Trainer', 'Veterinarian', 'Wildlife Biologist', 'Safari Guide', 'Tiger Photographer', 'Big Cat Expert']
-  },
-  {
-    id: 'animals_014',
-    name: 'Elephant',
-    category: 'animals',
-    roles: ['Zookeeper', 'Conservationist', 'Elephant Trainer', 'Veterinarian', 'Wildlife Biologist', 'Safari Guide', 'Elephant Photographer', 'Mammal Expert']
   },
   {
     id: 'animals_015',
@@ -5012,12 +4968,6 @@ export const defaultTopics: Topic[] = [
     name: 'Sloth',
     category: 'animals',
     roles: ['Zookeeper', 'Sloth Trainer', 'Mammal Expert', 'Veterinarian', 'Wildlife Biologist', 'Jungle Guide', 'Sloth Photographer', 'Slow Animal Specialist']
-  },
-  {
-    id: 'animals_038',
-    name: 'Monkey',
-    category: 'animals',
-    roles: ['Primatologist', 'Monkey Trainer', 'Primate Expert', 'Veterinarian', 'Wildlife Biologist', 'Jungle Guide', 'Monkey Photographer', 'Primate Specialist']
   },
   {
     id: 'animals_039',

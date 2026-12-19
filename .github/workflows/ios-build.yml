@@ -1,62 +1,54 @@
 name: iOS Build
- # removed per request
+
 on:
   push:
-    branches:
-      - main
+    branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   build-ios:
-    runs-on: macos-latest
+    runs-on: macos-26
+    timeout-minutes: 60
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
 
-      - name: Install Bun
-        run: curl -fsSL https://bun.sh/install | bash
-          
-      - name: Add Bun to PATH
-        run: echo "$HOME/.bun/bin" >> $GITHUB_PATH
-
-      - name: Install dependencies
-        run: bun install
-
-      - name: Install CocoaPods
-        run: sudo gem install cocoapods
-
-      - name: Prebuild native project
-        run: npx expo prebuild --clean
-
-      - name: Install iOS pods
-        run: cd ios && pod install --repo-update
+      - name: Prepare the release workspace
+        run: |
+          npm ci
+          npx expo prebuild --platform ios --no-install
+          pod install --project-directory=ios
 
       - name: Set up signing certificates
-        uses: apple-actions/import-codesign-certs@v2
+        uses: apple-actions/import-codesign-certs@v7
         with:
           p12-file-base64: ${{ secrets.APPLE_CERT_P12 }}
           p12-password: ${{ secrets.APPLE_CERT_PASSWORD }}
           keychain-password: ${{ secrets.KEYCHAIN_PASSWORD }}
 
-      - name: Build iOS app
+      - name: Build the signed app
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: |
-          cd ios
-          xcodebuild \
-            -workspace spy.xcworkspace \
-            -scheme spy \
-            -configuration Release \
-            -sdk iphoneos \
-            -archivePath $PWD/build/spy.xcarchive \
-            DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} \
-            -allowProvisioningUpdates \
-            archive
-          xcodebuild \
-            -exportArchive \
-            -archivePath $PWD/build/spy.xcarchive \
-            -exportOptionsPlist ExportOptions.plist \
-            -exportPath $PWD/build
+          xcodebuild archive \
+            -workspace ios/Spy.xcworkspace -scheme Spy \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Spy.xcarchive" \
+            DEVELOPMENT_TEAM="$TEAM_ID" -allowProvisioningUpdates
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/Spy.xcarchive" \
+            -exportOptionsPlist .github/ExportOptions.plist \
+            -exportPath "$RUNNER_TEMP/Export"
 
-      - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ios-ipa
-          path: ios/build/*.ipa
+          path: ${{ runner.temp }}/Export/*.ipa
+          if-no-files-found: error

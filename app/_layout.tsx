@@ -1,68 +1,71 @@
-import { Stack } from "expo-router";
-import * as SplashScreen from "expo-splash-screen";
-import React, { useEffect } from "react";
-import { useState } from "react";
-import SplashScreenComponent from "@/components/SplashScreen";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { StatusBar } from "expo-status-bar";
-import { useTheme } from "@/hooks/useTheme";
-import mobileAds from 'react-native-google-mobile-ads';
+import { useEffect } from 'react';
+import { View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
+import { Stack } from 'expo-router/stack';
+import * as SplashScreen from 'expo-splash-screen';
+import { useFonts } from 'expo-font';
+import { BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque/800ExtraBold';
+import { DMSans_500Medium } from '@expo-google-fonts/dm-sans/500Medium';
+import { DMSans_700Bold } from '@expo-google-fonts/dm-sans/700Bold';
+import { actions, useGame } from '@/hooks/use-game';
+import { body, bold, display, SpyTheme, useAppTheme } from '@/hooks/use-theme';
+import { NavHeader, Txt } from '@/components/ui';
 
-SplashScreen.preventAutoHideAsync();
-
-// Initialize Google Mobile Ads
-mobileAds()
-  .initialize()
-  .then(adapterStatuses => {
-    console.log('AdMob initialized:', adapterStatuses);
-  })
-  .catch(err => {
-    console.error('AdMob initialization error:', err);
-  });
-
-function RootLayoutNav() {
-  const { colors, isDark } = useTheme();
-  
-  return (
-    <>
-      <StatusBar style={isDark ? "light" : "dark"} />
-      <Stack screenOptions={{ 
-        headerShown: false,
-        contentStyle: { backgroundColor: colors.background }
-      }}>
-        <Stack.Screen name="index" />
-        <Stack.Screen name="create-game" />
-        <Stack.Screen name="game" />
-        <Stack.Screen name="topics" />
-        <Stack.Screen name="settings" />
-        <Stack.Screen name="ad-stats" />
-        <Stack.Screen name="range-play" />
-        <Stack.Screen name="range-topics" />
-        <Stack.Screen name="range-game" />
-      </Stack>
-    </>
-  );
-}
+export const unstable_settings = { anchor: 'index' };
+void SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [appReady, setAppReady] = useState(false);
-
+  const t = useAppTheme();
+  const [loaded, fontError] = useFonts({
+    [display]: BricolageGrotesque_800ExtraBold,
+    [body]: DMSans_500Medium,
+    [bold]: DMSans_700Bold,
+  });
+  const ready = useGame((s) => s.ready);
+  const issue = useGame((s) => s.storageIssue);
   useEffect(() => {
-    // Show splash screen for a shorter duration to prevent crashes
-    const timer = setTimeout(() => {
-      setAppReady(true);
-      SplashScreen.hideAsync().catch(console.error);
-    }, 1000); // Reduced to 1 second to prevent crashes
-    return () => clearTimeout(timer);
+    void actions.hydrate();
   }, []);
-
-  if (!appReady) {
-    return <SplashScreenComponent />;
-  }
+  if (!ready || (!loaded && !fontError)) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <RootLayoutNav />
+    <GestureHandlerRootView style={{ flex: 1, backgroundColor: t.bg }} onLayout={() => SplashScreen.hide()}>
+      <SpyTheme.Provider value={t}>
+        <ThemeProvider value={t.dark ? DarkTheme : DefaultTheme}>
+          <Stack
+            screenOptions={{
+              statusBarStyle: t.dark ? 'light' : 'dark',
+              header: (props) => <NavHeader {...props} />,
+              contentStyle: { backgroundColor: t.bg },
+            }}
+          >
+            <Stack.Screen name="index" options={{ title: 'Spy', headerShown: false }} />
+            <Stack.Screen name="create-game" options={{ title: 'Guess the Spy' }} />
+            <Stack.Screen name="range-game" options={{ title: 'Range Game' }} />
+            <Stack.Screen name="game" options={{ title: 'Guess the Spy', gestureEnabled: false }} />
+            <Stack.Screen name="range-play" options={{ title: 'Range Game', gestureEnabled: false }} />
+            <Stack.Screen name="topics" options={{ title: 'Topic library' }} />
+            <Stack.Screen name="range-topics" options={{ title: 'Topic library' }} />
+            <Stack.Screen name="category" options={{ title: 'Category' }} />
+            <Stack.Screen name="settings" options={{ title: 'Settings' }} />
+            <Stack.Screen name="ad-stats" options={{ title: 'Support Spy' }} />
+            <Stack.Screen name="guide" options={{ title: 'How to play' }} />
+            <Stack.Screen name="+not-found" options={{ title: 'Page not found' }} />
+          </Stack>
+          {issue && (
+            <View style={{ backgroundColor: t.surface, padding: 10 }}>
+              <Txt size={14} center color={t.danger} accessibilityRole="alert">
+                {issue === 'legacy'
+                  ? 'Some old data couldn’t be imported. Your original saves are still on this device.'
+                  : issue === 'read'
+                    ? 'Couldn’t load saved data. Changes will last until you quit.'
+                    : 'Couldn’t save changes. Check your device storage.'}
+              </Txt>
+            </View>
+          )}
+        </ThemeProvider>
+      </SpyTheme.Provider>
     </GestureHandlerRootView>
   );
 }
