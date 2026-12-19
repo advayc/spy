@@ -1,187 +1,174 @@
-import { create } from 'zustand';
-import { persist, createJSONStorage } from 'zustand/middleware';
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useTopicsStore } from './topics-store';
-import { useCategoriesStore } from './categories-store';
-import { useSettingsStore } from './settings-store';
+import { createStore } from 'zustand/vanilla';
+import { beginRound, dealCards, play, type Action, type Round } from '@/lib/game';
+import { compileLibrary, type Catalogue, type Library } from '@/lib/library';
+import { clamp, type Mode, type Options, type Settings } from '@/lib/model';
+import { freshProfile, legacyKeys, migrateLegacy, readProfile, type Profile } from '@/lib/profile';
 
-export interface Player {
-  id: string;
-  name: string;
+export const storageKey = 'spy-profile-v2';
+interface Storage {
+  getItem(key: string): Promise<string | null>;
+  setItem(key: string, value: string): Promise<void>;
 }
 
-export interface GameState {
-  currentTopic: {
-    id: string;
-    name: string;
-    category: string;
-    roles: string[];
-  } | null;
-  playerRoles: Record<string, { role: string; isSpy: boolean; customWord?: string }>;
-  spyId: string | null;
+interface State {
+  profile: Profile;
+  catalogue: Record<Mode, Catalogue>;
+  round: Round | null;
+  ready: boolean;
+  storageIssue: 'read' | 'write' | null;
+  hydrate(): Promise<void>;
+  update(changes: Partial<Profile>): void;
+  settings(changes: Partial<Settings>): void;
+  configure(mode: Mode, changes: Partial<Options>): void;
+  editLibrary(mode: Mode, library: Library): void;
+  start(mode: Mode, again?: boolean): boolean;
+  act(action: Action): void;
+  exit(): void;
+  recordAd(): void;
 }
 
-interface GameStore {
-  players: Player[];
-  timerDuration: number;
-  selectedCategory: string;
-  numspies: number | 'random';
-  gameState: GameState;
-  
-  addPlayer: (name: string) => void;
-  removePlayer: (id: string) => void;
-  updatePlayer: (id: string, name: string) => void;
-  setPlayers: (players: Player[]) => void;
-  setTimerDuration: (duration: number) => void;
-  setSelectedCategory: (category: string) => void;
-  setNumspies: (num: number | 'random') => void;
-  startGame: (spyCount?: number | 'random') => void;
-  resetGame: () => void;
+function build(profile: Profile) {
+  return {
+    spy: compileLibrary('spy', profile.libraries.spy),
+    range: compileLibrary('range', profile.libraries.range),
+  };
 }
 
-export const useGameStore = create<GameStore>()(
-  persist(
-    (set, get) => ({
-      players: [],
-      timerDuration: 8,
-      selectedCategory: 'locations',
-      numspies: 1,
-      gameState: {
-        currentTopic: null,
-        playerRoles: {},
-        spyId: null,
-      },
-
-      setNumspies: (num) => {
-        set({ numspies: num });
-      },
-
-      addPlayer: (name: string) => {
-        const newPlayer: Player = {
-          id: Date.now().toString(),
-          name,
-        };
-        set((state) => ({
-          players: [...state.players, newPlayer],
-        }));
-      },
-
-      removePlayer: (id: string) => {
-        set((state) => ({
-          players: state.players.filter((player) => player.id !== id),
-        }));
-      },
-
-      updatePlayer: (id: string, name: string) => {
-        set((state) => ({
-          players: state.players.map((player) =>
-            player.id === id ? { ...player, name } : player
-          ),
-        }));
-      },
-
-      setPlayers: (players: Player[]) => {
-        set({ players });
-      },
-
-      setTimerDuration: (duration: number) => {
-        set({ timerDuration: duration });
-      },
-
-      setSelectedCategory: (category: string) => {
-        set({ selectedCategory: category });
-      },
-
-      startGame: (spyCount?: number | 'random') => {
-        const { players, selectedCategory, numspies } = get();
-        const actualSpyCount = spyCount !== undefined ? spyCount : numspies;
-        const { topics } = useTopicsStore.getState();
-        const { getCategory } = useCategoriesStore.getState();
-        const { rolesEnabled } = useSettingsStore.getState();
-
-        // Get topics for selected category or all topics if random
-        let availableTopics = topics;
-        if (selectedCategory !== 'random') {
-          availableTopics = topics.filter(topic => topic.category === selectedCategory);
-        }
-
-        if (availableTopics.length === 0) {
-          console.error('No topics available for category:', selectedCategory);
-          return;
-        }
-
-        // Select topic using selectable list that avoids recently used ones
-        const { topicCooldownHours } = useSettingsStore.getState();
-        const selectable = useTopicsStore.getState().getSelectableTopics(selectedCategory, topicCooldownHours);
-        const randomTopic = selectable.length > 0 ? selectable[0] : availableTopics[Math.floor(Math.random() * availableTopics.length)];        // Determine number of spies. Random uses global min/max settings and clamps to player count.
-        const { minSpies, maxSpies } = useSettingsStore.getState();
-        const dynamicMax = Math.max(0, Math.min(maxSpies, players.length, 15));
-        const dynamicMin = Math.max(0, Math.min(minSpies, dynamicMax));
-        let finalSpyCount: number;
-        if (actualSpyCount === 'random') {
-          // inclusive range [dynamicMin, dynamicMax]
-          const span = dynamicMax - dynamicMin + 1;
-          finalSpyCount = dynamicMin + Math.floor(Math.random() * span);
-        } else {
-          finalSpyCount = Math.min(dynamicMax, Math.max(0, typeof actualSpyCount === 'number' ? actualSpyCount : 0));
-        }
-
-        // Select random spies (Fisher-Yates shuffle)
-        const arr = [...players];
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [arr[i], arr[j]] = [arr[j], arr[i]];
-        }
-        const spyIds = arr.slice(0, finalSpyCount).map(p => p.id);
-
-        // Determine if this category uses roles and if roles are globally enabled
-        const catMeta = selectedCategory === 'random' ? undefined : getCategory(selectedCategory);
-        const usesRoles = rolesEnabled && (catMeta ? catMeta.useRoles : true);
-
-        // Assign roles to players
-        const playerRoles: Record<string, { role: string; isSpy: boolean; customWord?: string }> = {};
-        players.forEach((player) => {
-          if (spyIds.includes(player.id)) {
-            // Spies should never receive a word. Keep isSpy true; role label depends on usesRoles.
-            playerRoles[player.id] = { role: usesRoles ? 'spy' : 'Participant', isSpy: true };
-          } else {
-            if (usesRoles && randomTopic.roles.length > 0) {
-              // Assign random role from topic
-              const randomRole = randomTopic.roles[Math.floor(Math.random() * randomTopic.roles.length)];
-              playerRoles[player.id] = { role: randomRole, isSpy: false };
-            } else {
-              // No roles; generic participant
-              playerRoles[player.id] = { role: 'Participant', isSpy: false };
-            }
-          }
-        });
-
-        set({
-          gameState: {
-            currentTopic: randomTopic,
-            playerRoles,
-            spyId: spyIds.length === 1 ? spyIds[0] : null,
-          },
-        });
-        // Mark topic as used so it won't repeat soon
-        if (randomTopic?.id) useTopicsStore.getState().markTopicUsed(randomTopic.id);
-      },
-
-      resetGame: () => {
-        set({
-          gameState: {
-            currentTopic: null,
-            playerRoles: {},
-            spyId: null,
-          },
-        });
-      },
+async function load(storage: Storage) {
+  const raw = await storage.getItem(storageKey);
+  if (raw !== null) {
+    const data = JSON.parse(raw);
+    if (!data?.settings || !data.libraries) throw Error('Invalid saved profile');
+    return readProfile(data);
+  }
+  const pairs = await Promise.all(
+    legacyKeys.map(async (key) => {
+      const value = await storage.getItem(key);
+      return [key, value ? JSON.parse(value) : null] as const;
     }),
-    {
-      name: 'game-storage',
-      storage: createJSONStorage(() => AsyncStorage),
-      // Only persist the players list to avoid storing transient game state
-      partialize: (state) => ({ players: state.players }),
+  );
+  return migrateLegacy(Object.fromEntries(pairs));
+}
+
+function playableOptions(options: Options, catalogue: Catalogue, count: number) {
+  const category = options.category && catalogue.byCategory.has(options.category) ? options.category : null;
+  const spies = options.spies === 'random' ? options.spies : clamp(options.spies, 1, Math.max(1, count - 1));
+  return { ...options, category, spies };
+}
+
+// One writer prevents slow storage calls from overwriting later edits. Session-only
+// state (deals, ballots, votes and clocks) never enters the persisted snapshot.
+export function createGameStore(storage: Storage) {
+  let hydration: Promise<void> | undefined;
+  let writing = false;
+  let pending: Profile | null = null;
+  const initial = freshProfile();
+
+  return createStore<State>((set, get) => {
+    async function save(profile: Profile) {
+      if (!get().ready || get().storageIssue === 'read') return;
+      pending = profile;
+      if (writing) return;
+      writing = true;
+      while (pending) {
+        const current = pending;
+        pending = null;
+        try {
+          await storage.setItem(storageKey, JSON.stringify(current));
+          if (get().storageIssue === 'write') set({ storageIssue: null });
+        } catch {
+          set({ storageIssue: 'write' });
+        }
+      }
+      writing = false;
     }
-  )
-);
+
+    async function hydrate() {
+      try {
+        const profile = await load(storage);
+        const catalogue = build(profile);
+        for (const mode of ['spy', 'range'] as const) {
+          profile.options[mode] = playableOptions(
+            profile.options[mode],
+            catalogue[mode],
+            profile.players.length,
+          );
+        }
+        set({ profile, catalogue, ready: true });
+      } catch {
+        // Never overwrite unreadable data with defaults.
+        set({ ready: true, storageIssue: 'read' });
+      }
+    }
+
+    return {
+      profile: initial,
+      catalogue: build(initial),
+      round: null,
+      ready: false,
+      storageIssue: null,
+      hydrate: () => (hydration ??= hydrate()),
+      update(changes) {
+        const state = get();
+        const profile = { ...state.profile, ...changes };
+        const catalogue = { ...state.catalogue };
+        const options = { ...profile.options };
+        for (const mode of ['spy', 'range'] as const) {
+          if (profile.libraries[mode] !== state.profile.libraries[mode]) {
+            catalogue[mode] = compileLibrary(mode, profile.libraries[mode]);
+          }
+          if (changes.players || changes.options || changes.libraries) {
+            options[mode] = playableOptions(profile.options[mode], catalogue[mode], profile.players.length);
+          }
+        }
+        profile.options = options;
+        set({ profile, catalogue });
+        void save(profile);
+      },
+      settings: (changes) => get().update({ settings: { ...get().profile.settings, ...changes } }),
+      configure(mode, changes) {
+        const { options } = get().profile;
+        get().update({ options: { ...options, [mode]: { ...options[mode], ...changes } } });
+      },
+      editLibrary(mode, library) {
+        get().update({ libraries: { ...get().profile.libraries, [mode]: library } });
+      },
+      start(mode, again = false) {
+        const { profile, round, catalogue } = get();
+        if (round && (!again || round.phase !== 'results' || round.deal.mode !== mode)) return false;
+        const { history, players, options, settings } = profile;
+        const now = Date.now();
+        const deal = dealCards(
+          {
+            mode,
+            players,
+            settings,
+            catalogue: catalogue[mode],
+            options: options[mode],
+            history: history[mode],
+          },
+          now,
+        );
+        if (!deal) return false;
+        const recent = Object.fromEntries(
+          Object.entries(history[mode]).filter(([, ts]) => now - ts < 168 * 3600000),
+        );
+        recent[deal.card.id] = now;
+        set({ round: beginRound(deal, round ?? undefined) });
+        get().update({ history: { ...history, [mode]: recent } });
+        return true;
+      },
+      act(action) {
+        const { round } = get();
+        if (round) set({ round: play(round, action) });
+      },
+      exit: () => set({ round: null }),
+      recordAd() {
+        const { ads } = get().profile;
+        const now = Date.now();
+        const views = [...ads.views.filter((t) => t > now - 7 * 86400000), now];
+        get().update({ ads: { total: ads.total + 1, last: now, views } });
+      },
+    };
+  });
+}

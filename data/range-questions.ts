@@ -229,7 +229,7 @@ export const rangeQuestions: RangeQuestion[] = [
   {
     id: 'sneakers-owned',
     category: 'Fashion',
-    prompt: 'Number of pairs of shoes you own',
+    prompt: 'Number of pairs of sneakers you own',
     rangePrompt: 'Range: 0-20'
   },
   {
@@ -834,7 +834,7 @@ export const rangeQuestions: RangeQuestion[] = [
     rangePrompt: 'Range: 0-30'
   },
   {
-    id: 'music-genres-liked',
+    id: 'music-genres-liked:preferences',
     category: 'Preferences',
     prompt: 'Number of music genres you like',
     rangePrompt: 'Range: 1-20'
@@ -1023,12 +1023,6 @@ export const rangeQuestions: RangeQuestion[] = [
     rangePrompt: 'Range: 1-30'
   },
   {
-    id: 'laundry-frequency',
-    category: 'Chores',
-    prompt: 'Days between doing laundry',
-    rangePrompt: 'Range: 1-30'
-  },
-  {
     id: 'grocery-shopping-frequency',
     category: 'Chores',
     prompt: 'Days between grocery shopping',
@@ -1166,12 +1160,6 @@ export const rangeQuestions: RangeQuestion[] = [
     category: 'Health',
     prompt: 'Months between dentist visits',
     rangePrompt: 'Range: 3-24'
-  },
-  {
-    id: 'car-wash-frequency',
-    category: 'Maintenance',
-    prompt: 'Weeks between washing your car',
-    rangePrompt: 'Range: 1-52'
   },
   {
     id: 'oil-change-frequency',
@@ -2056,12 +2044,6 @@ export const rangeQuestions: RangeQuestion[] = [
     rangePrompt: 'Range: 0-3'
   },
   {
-    id: 'countries-visited-travel',
-    category: 'Travel',
-    prompt: 'Number of countries you\'ve visited',
-    rangePrompt: 'Range: 0-50'
-  },
-  {
     id: 'continents-visited',
     category: 'Travel',
     prompt: 'Number of continents you\'ve visited',
@@ -2835,12 +2817,6 @@ export const rangeQuestions: RangeQuestion[] = [
     category: 'Entertainment',
     prompt: 'Number of books on your reading list',
     rangePrompt: 'Range: 0-100'
-  },
-  {
-    id: 'tv-shows-watching-ent',
-    category: 'Entertainment',
-    prompt: 'TV shows you\'re currently watching',
-    rangePrompt: 'Range: 0-20'
   },
   {
     id: 'video-games-owned-ent',
@@ -3783,12 +3759,6 @@ export const rangeQuestions: RangeQuestion[] = [
     rangePrompt: 'Range: 0-20'
   },
   {
-    id: 'weird-talents',
-    category: 'Skills',
-    prompt: 'Weird talents you have',
-    rangePrompt: 'Range: 0-10'
-  },
-  {
     id: 'broken-bones',
     category: 'Experience',
     prompt: 'Bones you\'ve broken',
@@ -3934,23 +3904,3 @@ export const rangeQuestions: RangeQuestion[] = [
     rangePrompt: 'Range: 0-50'
   }
 ];
-
-// Get random question excluding recently used ones
-export function getRandomQuestion(excludeIds: string[] = []): RangeQuestion {
-  const available = rangeQuestions.filter(q => !excludeIds.includes(q.id));
-  if (available.length === 0) {
-    // If all questions used, reset and use any
-    return rangeQuestions[Math.floor(Math.random() * rangeQuestions.length)];
-  }
-  return available[Math.floor(Math.random() * available.length)];
-}
-
-// Get questions by category
-export function getQuestionsByCategory(category: string): RangeQuestion[] {
-  return rangeQuestions.filter(q => q.category === category);
-}
-
-// Get all unique categories
-export function getQuestionCategories(): string[] {
-  return [...new Set(rangeQuestions.map(q => q.category))];
-}

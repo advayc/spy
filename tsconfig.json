@@ -2,22 +2,10 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "esModuleInterop": true,
-  "jsx": "react-native",
-  "target": "es2015",
-  "module": "esnext",
-  "forceConsistentCasingInFileNames": true,
-    "paths": {
-      "@/*": [
-        "./*"
-      ]
-    },
-    "downlevelIteration": true
+    "types": ["node", "react", "react-native"],
+    "forceConsistentCasingInFileNames": true,
+    "paths": { "@/*": ["./*"] }
   },
-  "include": [
-    "**/*.ts",
-    "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
-  ]
+  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"],
+  "exclude": ["android", "ios", "website", "tests", "node_modules", "dist", ".expo/qa"]
 }

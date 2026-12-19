@@ -1,0 +1,212 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import {
+  cardError,
+  compileLibrary,
+  emptyLibrary,
+  originals,
+  removeCard,
+  removeCategory,
+  restoreCategory,
+} from '@/lib/library';
+import { addGuests, keyFor } from '@/lib/model';
+import { freshProfile, migrateLegacy, readProfile } from '@/lib/profile';
+import { createGameStore, storageKey } from '@/stores/game-store';
+
+for (const mode of ['spy', 'range'] as const) {
+  const catalogue = compileLibrary(mode, emptyLibrary());
+  test(mode + ' has unique, usable and reachable cards', () => {
+    const { categories, cards, byCategory } = catalogue;
+    assert.equal(cards.length, originals[mode].cards.length);
+    assert.equal(new Set(cards.map((c) => c.id)).size, cards.length);
+    assert.equal(new Set(categories.map((c) => c.id)).size, categories.length);
+    for (const items of byCategory.values()) {
+      assert.ok(items.length);
+      assert.equal(new Set(items.map((c) => keyFor(c.text))).size, items.length);
+      for (const card of items) assert.equal(cardError(mode, card, catalogue), null, card.id);
+    }
+  });
+
+  test(
+    mode +
+      ' removes a single entry, excludes hidden categories from the mix and can restore without deleting personal cards',
+    () => {
+      const [item] = catalogue.cards;
+      const custom = { ...item, id: 'my-card', text: 'New card' };
+      const deleted = removeCard(mode, { ...emptyLibrary(), cards: [custom] }, item.id);
+      const lib = compileLibrary(mode, deleted);
+      assert.ok(!lib.cards.some((c) => c.id === item.id));
+      assert.equal(lib.cards.length, catalogue.cards.length);
+      const hidden = removeCategory(mode, deleted, item.category);
+      assert.ok(compileLibrary(mode, hidden).cards.every((c) => c.category !== item.category));
+      const restored = restoreCategory(mode, hidden, item.category);
+      assert.deepEqual(restored.cards, [custom]);
+      assert.equal(compileLibrary(mode, restored).cards.length, catalogue.cards.length + 1);
+    },
+  );
+}
+
+test('range input accepts units and overnight times and rejects missing or reversed plain bounds', () => {
+  const catalogue = compileLibrary('range', emptyLibrary());
+  const [q] = catalogue.cards;
+  for (const range of ['15 to 25', '10–15°C', '12:00-1:00', '$1-$2', '-10 - -1']) {
+    assert.equal(cardError('range', { ...q, range }, catalogue), null);
+  }
+  for (const range of ['2', '', '15-10', '40–40', 'none'])
+    assert.ok(cardError('range', { ...q, range }, catalogue));
+});
+
+test('legacy profile keeps the two rosters, saved groups, color, edited words, custom ranges and deletion history', () => {
+  const apple = originals.spy.cards.find((c) => c.id === '56:movies')!;
+  const legacy = migrateLegacy(
+    {
+      'settings-storage': {
+        state: {
+          darkMode: false,
+          minSpies: 0,
+          maxSpies: 15,
+          defaultGameMode: 'range',
+          colorScheme: { name: 'Mine', primary: '#abc', secondary: '#000', accent: '#ffffff' },
+        },
+      },
+      'game-storage': { state: { players: [{ id: 'a', name: 'Alice' }] } },
+      'range-game-storage': {
+        state: {
+          players: [{ id: 'b', name: 'Bob', isspy: true }],
+          selectedCategory: 'Food',
+          currentQuestion: { prompt: 'Secret' },
+          usedQuestionIds: ['driving-age'],
+          numspies: 'random',
+          timerDuration: 8,
+        },
+      },
+      'player-presets-storage': {
+        state: { presets: [{ id: 'p', name: 'Family', players: [{ id: 'c', name: 'Cam' }] }] },
+      },
+      'spy-categories-storage': {
+        state: {
+          customCategories: [{ id: 'school', name: 'School', icon: '🌈' }],
+          deletedBuiltinCategoryIds: ['music'],
+        },
+      },
+      'spy-topics-storage': {
+        state: {
+          topics: [
+            { id: '56', category: 'movies', roles: apple.roles, name: 'Changed' },
+            { id: '1700000000000', category: 'school', roles: ['Player 1', 'Spy'], name: 'Lunch' },
+          ],
+          deletedBuiltinTopicIds: ['113'],
+          recentlyUsedTopicTimestamps: { '56': 10000 },
+        },
+      },
+      'range-topics-storage': {
+        state: {
+          customQuestions: [{ id: 'custom_1', category: 'Food', prompt: 'Beans', rangePrompt: 'Range: 1-3' }],
+          deletedBuiltinQuestionIds: ['music-genres-liked'],
+        },
+      },
+      'ads-storage': {
+        state: { totalAdsWatched: 12, lastAdWatchedAt: 400, adWatchHistory: [{ timestamp: 400 }] },
+      },
+    },
+    50000,
+  );
+  assert.equal(legacy.settings.appearance, 'light');
+  assert.equal(legacy.settings.colorScheme.primary, '#aabbcc');
+  assert.equal(legacy.settings.minSpies, 1);
+  assert.equal(legacy.settings.maxSpies, 14);
+  assert.deepEqual(legacy.players, [{ id: 'b', name: 'Bob' }]);
+  assert.equal(legacy.groups[0].name, 'Family');
+  assert.equal(legacy.groups[1].players[0].name, 'Alice');
+  assert.deepEqual(legacy.options.range, { category: 'Food', spies: 'random', minutes: 8 });
+  assert.equal(legacy.libraries.spy.cards[0].id, '56:movies');
+  assert.equal(legacy.libraries.spy.cards[0].text, 'Changed');
+  assert.deepEqual(legacy.libraries.spy.cards[1].roles, []);
+  assert.equal(legacy.libraries.spy.hidden[0], 'music');
+  assert.ok(['113', '113:movies'].every((id) => legacy.libraries.spy.removed.includes(id)));
+  assert.deepEqual(legacy.libraries.range.removed.sort(), [
+    'music-genres-liked',
+    'music-genres-liked:preferences',
+  ]);
+  assert.equal(legacy.libraries.range.cards[0].range, '1-3');
+  assert.equal(legacy.history.spy['56:movies'], 10000);
+  assert.equal(legacy.history.range['driving-age'], 50000);
+  assert.equal(legacy.ads.total, 12);
+  assert.deepEqual(readProfile(JSON.parse(JSON.stringify(legacy))), legacy);
+});
+
+test('invalid input is normalized without dropping a player whose name or ID was repeated', () => {
+  const data = readProfile({
+    players: [null, { id: 'a', name: 'Sam' }, { id: 'a', name: ' sam ' }, { name: '  ' }],
+    settings: { colorScheme: {}, maxSpies: -1 },
+  });
+  assert.equal(data.players.length, 2);
+  assert.equal(data.players[1].name, 'sam 2');
+  assert.notEqual(data.players[0].id, data.players[1].id);
+  assert.equal(data.settings.maxSpies, 1);
+  assert.deepEqual(data.settings.colorScheme, {
+    name: 'Ocean Blue',
+    primary: '#007AFF',
+    secondary: '#2196F3',
+    accent: '#5AC8FA',
+  });
+  assert.deepEqual(readProfile(null), freshProfile());
+});
+
+test('writes are serialized and never include a private role, clock, ballot or question', async () => {
+  const writes: string[] = [];
+  const resolvers: (() => void)[] = [];
+  const store = createGameStore({
+    getItem: async () => null,
+    setItem: async (key, value) => {
+      assert.equal(key, storageKey);
+      writes.push(value);
+      await new Promise<void>((resolve) => resolvers.push(resolve));
+    },
+  });
+  const api = store.getState();
+  await api.hydrate();
+  api.update({ players: addGuests([], 4) });
+  api.configure('range', { spies: 2 });
+  assert.ok(api.start('range'));
+  assert.ok(!api.start('range'));
+  api.act({ type: 'open' });
+  api.act({ type: 'pass', now: 10 });
+  assert.equal(writes.length, 1);
+  resolvers.shift()!();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(writes.length, 2);
+  assert.ok(!/isspy|currentQuestion|deadline|tally|players":\[\{[^}]*"spy"|rangePrompt/.test(writes[1]));
+  assert.equal(JSON.parse(writes[1]).options.range.spies, 2);
+  assert.ok(writes[1].length < 2500);
+  resolvers.shift()!();
+  api.exit();
+  assert.equal(store.getState().round, null);
+});
+
+test('read failure leaves original storage untouched and a write failure can recover', async () => {
+  let called = 0;
+  const readFailure = createGameStore({
+    getItem: async () => '{',
+    setItem: async () => {
+      called++;
+    },
+  });
+  await readFailure.getState().hydrate();
+  readFailure.getState().update({ players: addGuests([], 4) });
+  assert.equal(readFailure.getState().storageIssue, 'read');
+  assert.equal(called, 0);
+  const writeFailure = createGameStore({
+    getItem: async () => null,
+    setItem: async () => {
+      if (!called++) throw Error('disk full');
+    },
+  });
+  await writeFailure.getState().hydrate();
+  writeFailure.getState().settings({ soundEnabled: false });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(writeFailure.getState().storageIssue, 'write');
+  writeFailure.getState().settings({ soundEnabled: true });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(writeFailure.getState().storageIssue, null);
+});

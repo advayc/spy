@@ -1,19 +1,15 @@
 {
   "expo": {
-    "name": "spy",
+    "name": "Spy",
     "slug": "spy-social-deduction-party-game",
-  "version": "1.2.1",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "myapp",
+    "scheme": [
+      "spy",
+      "myapp"
+    ],
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
-    "splash": {
-      "image": "./assets/images/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#000000",
-      "hideAsync": true
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.hackclub.spy",
@@ -24,41 +20,55 @@
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#080808"
       },
       "package": "com.rork.spy"
     },
     "web": {
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "output": "static"
     },
     "plugins": [
+      "expo-router",
+      "expo-font",
       [
-        "expo-router",
+        "expo-splash-screen",
         {
-          "origin": "https://rork.com/"
+          "image": "./assets/images/splash-icon.png",
+          "imageWidth": 148,
+          "backgroundColor": "#080808"
         }
       ],
-      "expo-font",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "enableBackgroundPlayback": false
+        }
+      ],
       [
         "react-native-google-mobile-ads",
         {
           "androidAppId": "ca-app-pub-5514039766512542~3116292199",
-          "iosAppId": "ca-app-pub-5514039766512542~3116292199"
+          "iosAppId": "ca-app-pub-5514039766512542~3116292199",
+          "delayAppMeasurementInit": true
         }
-      ]
+      ],
+      "expo-asset"
     ],
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "reactCompiler": true
     },
     "extra": {
-      "router": {
-        "origin": "https://rork.com/"
-      },
       "eas": {
         "projectId": "b8231e8f-73bb-40f6-aa55-11c9dd2fb3ea"
       }
     },
-  "runtimeVersion": "1.2.1",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
     "updates": {
       "url": "https://u.expo.dev/b8231e8f-73bb-40f6-aa55-11c9dd2fb3ea"
     }
