@@ -34,11 +34,31 @@ function build(profile: Profile) {
   };
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function isSavedLibrary(value: unknown) {
+  return (
+    isRecord(value) &&
+    ['categories', 'cards', 'hidden', 'removed'].every((field) => Array.isArray(value[field]))
+  );
+}
+
 async function load(storage: Storage) {
   const raw = await storage.getItem(storageKey);
   if (raw !== null) {
     const data = JSON.parse(raw);
-    if (!data?.settings || !data.libraries) throw Error('Invalid saved profile');
+    // A syntactically valid but incomplete snapshot must not replace a user's
+    // library with a new default deck the next time they tap a setting.
+    if (
+      !isRecord(data?.settings) ||
+      !isSavedLibrary(data.libraries?.spy) ||
+      !isSavedLibrary(data.libraries?.range) ||
+      !Array.isArray(data.players) ||
+      !Array.isArray(data.groups)
+    )
+      throw Error('Invalid saved profile');
     return { profile: readProfile(data), skippedLegacy: false };
   }
   // Each old store was independent. A malformed ad counter, for example,
@@ -50,7 +70,7 @@ async function load(storage: Storage) {
       if (value === null) return [key, null] as const;
       try {
         const data = JSON.parse(value);
-        if (!data?.state || typeof data.state !== 'object') throw Error('Invalid legacy store');
+        if (!isRecord(data?.state)) throw Error('Invalid legacy store');
         return [key, data] as const;
       } catch {
         skippedLegacy = true;

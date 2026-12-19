@@ -167,10 +167,10 @@ export function CardEditor({
   const label = spy ? 'word' : 'question';
   const roles = extra.split(',').map(clean).filter(Boolean);
   const entry: Card = { id: card?.id ?? '', text: clean(text), category: category.id, roles: [] };
-  if (spy) entry.roles = safeRoles(roles);
+  if (spy) entry.roles = category.useRoles ? safeRoles(roles) : (card?.roles ?? []);
   else entry.range = clean(extra).replace(/^Range:\s*/i, '');
   const error =
-    spy && roles.length !== entry.roles.length
+    spy && category.useRoles && roles.length !== entry.roles.length
       ? 'Use distinct characters. Spy and numbered players are reserved.'
       : cardError(mode, entry, catalogue);
   const save = (another: boolean) => {
@@ -202,7 +202,7 @@ export function CardEditor({
         maxLength={spy ? 90 : 240}
         autoCapitalize="sentences"
       />
-      {spy && (
+      {spy && category.useRoles && (
         <>
           <Caption>Characters · Optional</Caption>
           <Field

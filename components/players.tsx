@@ -78,7 +78,9 @@ function Groups({ close, onLoad }: { close: () => void; onLoad: () => void }) {
     <Sheet title="Player groups" close={close}>
       {!!players.length && (
         <>
-          <Caption>Save these {players.length} players</Caption>
+          <Caption>
+            {players.length === 1 ? 'Save this player' : 'Save these ' + players.length + ' players'}
+          </Caption>
           <Field
             placeholder="Group name"
             value={name}

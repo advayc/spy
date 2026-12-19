@@ -219,7 +219,8 @@ export default function Home() {
               Topic library
             </Txt>
             <Txt size={14} color={t.muted}>
-              {words} words · {questions} questions
+              {words === 1 ? '1 word' : words + ' words'} ·{' '}
+              {questions === 1 ? '1 question' : questions + ' questions'}
             </Txt>
           </View>
           <ChevronRight size={21} color={t.muted} />

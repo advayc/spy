@@ -9,6 +9,7 @@ import {
   removeCategory,
   restoreCategory,
   safeRoles,
+  upsert,
 } from '@/lib/library';
 import { addGuests, keyFor } from '@/lib/model';
 import { freshProfile, migrateLegacy, readProfile } from '@/lib/profile';
@@ -49,6 +50,24 @@ for (const mode of ['spy', 'range'] as const) {
     },
   );
 }
+
+test('editing a personal deck or removing it leaves the other categories intact', () => {
+  const school = { id: 'campus', name: 'Campus', icon: '🎓', useRoles: false };
+  const cafe = { id: 'card-1', text: 'Campus café', category: school.id, roles: [] };
+  const personal = { ...cafe, id: 'personal', category: 'food', text: 'Birthday cake' };
+  const cards = upsert([personal], cafe);
+  const edits = { ...emptyLibrary(), categories: [school], cards };
+  const catalogue = compileLibrary('spy', edits);
+  assert.ok(cardError('spy', { ...cafe, id: 'card-2', text: ' CAMPUS   CAFE\u0301 ' }, catalogue));
+  const edited = upsert(cards, { ...cafe, text: 'Bookstore' });
+  assert.equal(edited.length, 2);
+  assert.equal(edited[1].text, 'Bookstore');
+  assert.equal(cafe.text, 'Campus café');
+  assert.deepEqual(removeCategory('spy', { ...edits, cards: edited }, school.id), {
+    ...emptyLibrary(),
+    cards: [personal],
+  });
+});
 
 test('range input checks time, signed amounts, percentages and units without breaking overnight ranges', () => {
   const catalogue = compileLibrary('range', emptyLibrary());
@@ -232,6 +251,55 @@ test('writes are serialized and never include a private role, clock, ballot or q
   resolvers.shift()!();
   api.exit();
   assert.equal(store.getState().round, null);
+});
+
+test('reloads a saved profile once, prunes old video events and retains lifetime totals', async () => {
+  const profile = freshProfile();
+  const yesterday = Date.now() - 86400000;
+  profile.players = addGuests([], 4);
+  profile.ads = { last: yesterday, total: 81, views: [yesterday - 10 * 86400000, yesterday] };
+  const reads: string[] = [];
+  let saved = '';
+  const store = createGameStore({
+    getItem: async (key) => {
+      reads.push(key);
+      return JSON.stringify(profile);
+    },
+    setItem: async (_, value) => {
+      saved = value;
+    },
+  });
+  const api = store.getState();
+  await Promise.all([api.hydrate(), api.hydrate()]);
+  assert.deepEqual(reads, [storageKey]);
+  assert.deepEqual(store.getState().profile, profile);
+  api.recordAd();
+  const updated = readProfile(JSON.parse(saved));
+  assert.deepEqual(updated.players, profile.players);
+  assert.equal(updated.ads.total, 82);
+  assert.deepEqual(updated.ads.views, [yesterday, updated.ads.last]);
+});
+
+test('a settings change preserves a damaged snapshot even when it contains valid JSON', async () => {
+  const snapshot = freshProfile();
+  const cases = [
+    { ...snapshot, settings: [] },
+    { ...snapshot, players: {} },
+    { ...snapshot, libraries: { ...snapshot.libraries, range: { ...emptyLibrary(), cards: 'damaged' } } },
+  ];
+  for (const data of cases) {
+    const writes: string[] = [];
+    const store = createGameStore({
+      getItem: async () => JSON.stringify(data),
+      setItem: async (_, value) => {
+        writes.push(value);
+      },
+    });
+    await store.getState().hydrate();
+    assert.equal(store.getState().storageIssue, 'read');
+    store.getState().settings({ soundEnabled: false });
+    assert.deepEqual(writes, []);
+  }
 });
 
 test('read failure leaves original storage untouched and a write failure can recover', async () => {

@@ -12,7 +12,7 @@ import { keyFor, modeName, type Mode } from '@/lib/model';
 import { CardEditor, CategoryEditor } from './editors';
 import { back, Button, Field, frame, IconButton, line, Row, Screen, Segment, Txt } from './ui';
 
-type Result = { category: Category; card?: Card };
+type Result = { category: Category; card?: Card; custom?: boolean };
 type Editor = { type: 'category' } | ({ type: 'card' } & Result);
 const modes = (['spy', 'range'] as const).map((value) => ({ value, label: modeName[value] }));
 
@@ -20,18 +20,18 @@ function ResultRow({
   category,
   count,
   card,
+  custom,
   detail,
   open,
 }: Result & { count: number; detail: boolean; open: () => void }) {
   const t = useTheme();
-  const custom = !card && category.id.startsWith('custom-');
-  const hint = card
-    ? card.range
-      ? 'Range · ' + card.range
-      : card.roles.length
-        ? card.roles.length + ' characters'
-        : 'No character'
-    : count + (count === 1 ? ' card' : ' cards') + (custom ? ' · Custom' : '');
+  let hint = count + (count === 1 ? ' card' : ' cards') + (custom ? ' · Custom' : '');
+  if (card) {
+    if (card.range) hint = 'Range · ' + card.range;
+    else if (!category.useRoles) hint = 'Characters off';
+    else if (!card.roles.length) hint = 'No character';
+    else hint = card.roles.length === 1 ? '1 character' : card.roles.length + ' characters';
+  }
   return (
     <Pressable
       accessibilityRole="button"
@@ -109,7 +109,7 @@ export function LibraryScreen({ initialMode, categoryId }: { initialMode: Mode; 
     const builtin = new Set(originals[mode].categories.map((c) => c.id));
     const matches = categories.filter((c) => keyFor(c.name).includes(query));
     matches.sort((a, b) => Number(builtin.has(a.id)) - Number(builtin.has(b.id)));
-    for (const c of matches) results.push({ category: c });
+    for (const c of matches) results.push({ category: c, custom: !builtin.has(c.id) });
     if (query) {
       for (const card of cards) {
         if (searchKeys.get(card.id)?.includes(query))

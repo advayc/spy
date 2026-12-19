@@ -229,16 +229,35 @@ test('a v1 install upgrades across both games and never restores an active deal'
       votes: { a: 1 },
     });
     save('settings-storage', { darkMode: true, autoStartTimer: false, rolesEnabled: false });
+    save('spy-categories-storage', {
+      customCategories: [{ id: 'our-school', name: 'Our school', icon: '🏫', useRoles: false }],
+    });
     save('spy-topics-storage', {
-      topics: [{ id: '1720000000000', name: 'Ice hotel', roles: ['Spy'], category: 'locations' }],
+      topics: [
+        { id: '1720000000000', name: 'Ice hotel', roles: ['Spy'], category: 'locations' },
+        { id: '1720000000001', name: 'The quad', roles: ['Alumnus'], category: 'our-school' },
+      ],
     });
   });
   await page.reload();
+  await tap(page, 'Topic library');
+  await expect(text(page, '1 card · Custom')).toBeVisible();
+  await tap(page, 'Our school');
+  await tap(page, 'Edit The quad');
+  await expect(page.getByPlaceholder('Chef, server, customer')).toHaveCount(0);
+  await page.getByPlaceholder('Word or phrase').fill('The courtyard');
+  await tap(page, 'Save word');
+  await tap(page, 'Back');
+  await tap(page, 'Back');
   await tap(page, 'Play Guess the Spy');
   await expect(button(page, 'Edit Ada')).toBeVisible();
   await tap(page, 'Groups');
   await expect(button(page, 'Load Range Game group')).toBeVisible();
   await tap(page, 'Close');
+  await tap(page, 'Category');
+  await page.getByPlaceholder('Search categories').fill('school');
+  await tap(page, 'Our school');
+  await expect(page.getByRole('switch', { name: 'Character roles' })).toHaveCount(0);
   await tap(page, 'Deal cards');
   await tap(page, 'Reveal my card');
   await expect(button(page, 'Hide & pass')).toBeVisible();
@@ -249,6 +268,7 @@ test('a v1 install upgrades across both games and never restores an active deal'
   expect(saved.round).toBeUndefined();
   expect(saved.groups[0].players[0]).toEqual({ id: 'a', name: 'Mel' });
   expect(saved.libraries.spy.cards[0]).toMatchObject({ text: 'Ice hotel', roles: [] });
+  expect(saved.libraries.spy.cards[1]).toMatchObject({ text: 'The courtyard', roles: ['Alumnus'] });
   expect(saved.settings.colorScheme.name).toBe('Ocean Blue');
 });
 

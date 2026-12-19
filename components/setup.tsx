@@ -68,7 +68,7 @@ function CategoryPicker({ mode, close }: { mode: Mode; close: () => void }) {
         <Row
           icon={Shuffle}
           title="All categories"
-          detail={cards.length + ' cards'}
+          detail={cards.length === 1 ? '1 card' : cards.length + ' cards'}
           onPress={() => choose(null)}
           selected={selected === null}
           disabled={!cards.length}
@@ -283,7 +283,7 @@ export function Setup({ mode }: { mode: Mode }) {
             value={timerLabel}
             right={<Choice value={timerLabel} />}
           />
-          {mode === 'spy' && (
+          {mode === 'spy' && category?.useRoles !== false && (
             <>
               <Divider />
               <Toggle
