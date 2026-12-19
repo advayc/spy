@@ -23,7 +23,12 @@ import { body, bold, display, ink, useTheme } from '@/hooks/use-theme';
 import { feedback } from '@/lib/feedback';
 
 export const line = { flexDirection: 'row', alignItems: 'center', gap: 12 } as const;
-export const frame = { width: '100%', maxWidth: 660, alignSelf: 'center', paddingHorizontal: 20 } as const;
+export const frame = {
+  width: '100%',
+  maxWidth: 660,
+  alignSelf: 'center',
+  paddingHorizontal: 20,
+} as const;
 export const corners = { borderRadius: 23, borderCurve: 'continuous' } as const;
 
 export function Txt({
@@ -47,6 +52,10 @@ export function Txt({
       {...props}
       style={[
         {
+          // A single unbroken name or custom prompt can be wider than its
+          // container. Allow it to wrap in both centered views and flex rows.
+          minWidth: 0,
+          maxWidth: '100%',
           fontFamily: title ? display : weight === 'bold' ? bold : body,
           fontSize: size,
           letterSpacing: title ? -size * 0.026 : -0.25,
@@ -505,7 +514,10 @@ export function Screen({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: footer && !compact ? 18 : insets.bottom + 24 }}
+        contentContainerStyle={{
+          flexGrow: 1,
+          paddingBottom: footer && !compact ? 18 : insets.bottom + 24,
+        }}
       >
         <View
           style={[
@@ -532,18 +544,26 @@ export function Sheet({
   close,
   children,
   visible = true,
+  instant = false,
 }: {
   title: string;
   close: () => void;
   children: ReactNode;
   visible?: boolean;
+  instant?: boolean;
 }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const tablet = width >= 700;
   return (
-    <Modal visible={visible} animationType="fade" transparent onRequestClose={close} statusBarTranslucent>
+    <Modal
+      visible={visible}
+      animationType={instant ? 'none' : 'fade'}
+      transparent
+      onRequestClose={close}
+      statusBarTranslucent
+    >
       <KeyboardAvoidingView
         behavior={process.env.EXPO_OS === 'ios' ? 'padding' : undefined}
         style={{

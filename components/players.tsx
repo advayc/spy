@@ -32,7 +32,8 @@ import {
 const paints = ['#8BD6FF', '#A7B9FF', '#8DE5DF', '#FFBA9E', '#FFE58C', '#DBB4FF', '#FBAFD4'];
 
 export function Avatar({ name, index, size = 34 }: { name: string; index: number; size?: number }) {
-  const initial = Array.from(name)[0]?.toUpperCase() ?? '?';
+  const guest = /^Player (\d{1,2})$/.exec(name);
+  const initial = guest?.[1] ?? Array.from(name)[0]?.toUpperCase() ?? '?';
   return (
     <View
       style={{
@@ -285,7 +286,7 @@ export function Players({ name, setName }: { name: string; setName: (name: strin
               <Txt weight="bold" size={15} style={{ flexShrink: 1 }}>
                 {p.name}
               </Txt>
-              <Pencil size={13} color={t.dim} />
+              <Pencil size={13} color={t.dim} style={{ flexShrink: 0 }} />
             </Pressable>
           ))}
         </View>
@@ -307,7 +308,12 @@ export function Players({ name, setName }: { name: string; setName: (name: strin
                 {[0, 1, 2].map((i) => (
                   <View
                     key={i}
-                    style={{ marginLeft: i ? -8 : 0, borderColor: t.bg, borderWidth: 2, borderRadius: 20 }}
+                    style={{
+                      marginLeft: i ? -8 : 0,
+                      borderColor: t.bg,
+                      borderWidth: 2,
+                      borderRadius: 20,
+                    }}
                   >
                     <Avatar name={String(i + 1)} index={i} size={26} />
                   </View>

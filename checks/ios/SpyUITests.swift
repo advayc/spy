@@ -34,6 +34,11 @@ final class SpyUITests: XCTestCase {
             add(item)
         }
 
+        func role(_ number: Int) {
+            tap("View role for Player \(number)")
+            _ = button("Hide role")
+        }
+
         _ = button("Play Guess the Spy")
         let library = button("Topic library")
         // The home screen accounts for the safe area itself. A second native
@@ -47,20 +52,31 @@ final class SpyUITests: XCTestCase {
         _ = button("Deal cards")
         capture("Setup")
         tap("Deal cards")
-        waitForControl(button("Reveal my card"))
-        capture("Pass the phone")
-        tap("Reveal my card")
-        _ = button("Hide & pass")
+        waitForControl(button("View role for Player 3"))
+        capture("Player grid")
+        role(3)
         XCUIDevice.shared.press(.home)
         app.activate()
-        _ = button("Reveal my card")
-        XCTAssertFalse(app.buttons["Hide & pass"].exists)
+        _ = button("View role for Player 3")
+        XCTAssertFalse(app.buttons["Hide role"].exists)
 
-        for i in 0..<3 {
-            tap("Reveal my card")
-            tap(i == 2 ? "Hide & discuss" : "Hide & pass")
+        role(3)
+        capture("Role")
+        let hide = button("Hide role")
+        waitForControl(hide)
+        hide.doubleTap()
+        _ = button("View role for Player 3")
+        XCTAssertFalse(app.buttons["Hide role"].exists)
+        role(3)
+        tap("Close")
+        _ = button("Start timer")
+        for player in [1, 2] {
+            role(player)
+            tap("Hide role")
         }
-
+        _ = button("Pause")
+        role(3)
+        tap("Hide role")
         tap("Pause")
         _ = button("Add a minute")
         capture("Discussion")
@@ -74,10 +90,13 @@ final class SpyUITests: XCTestCase {
         tap("Home")
         tap("Play Range Game")
         tap("Deal cards")
-        for i in 0..<3 {
-            tap("Reveal my card")
-            tap(i == 2 ? "Hide & discuss" : "Hide & pass")
+        for player in [2, 1, 3] {
+            role(player)
+            tap("Hide role")
         }
+        role(1)
+        tap("Hide role")
+        _ = button("Pause")
 
         tap("Show question")
         _ = button("Hide question")
@@ -85,14 +104,16 @@ final class SpyUITests: XCTestCase {
         tap("Hide question")
         tap("Vote")
         tap("Vote privately")
-        for (voter, suspect) in [2, 1, 1].enumerated() {
-            tap("Open my ballot")
+        _ = button("Vote as Player 2")
+        capture("Private vote")
+        for (voter, suspect) in [(2, 1), (1, 2), (3, 1)] {
+            tap("Vote as Player \(voter)")
             let options = app.descendants(matching: .any)
             let choice = options["suspect-\(suspect)"].firstMatch
             XCTAssertTrue(choice.waitForExistence(timeout: 8))
-            XCTAssertFalse(options["suspect-\(voter + 1)"].firstMatch.exists)
+            XCTAssertFalse(options["suspect-\(voter)"].firstMatch.exists)
             choice.tap()
-            if voter == 0 {
+            if voter == 2 {
                 waitForControl(button("Cast vote"))
                 capture("Private ballot")
             }
@@ -102,12 +123,11 @@ final class SpyUITests: XCTestCase {
         _ = button("Play again")
         capture("Range results")
         tap("Play again")
-        tap("Reveal my card")
-        _ = button("Hide & pass")
+        role(1)
         app.terminate()
         app.launch()
         _ = button("Play Range Game")
-        XCTAssertFalse(app.buttons["Hide & pass"].exists)
+        XCTAssertFalse(app.buttons["Hide role"].exists)
         tap("Play Range Game")
         _ = button("Edit Player 1")
         tap("Back")

@@ -196,7 +196,7 @@ export default function Settings() {
           title="Auto-start timer"
           value={settings.autoStartTimer}
           change={(autoStartTimer) => actions.settings({ autoStartTimer })}
-          detail="Start after the last card is hidden."
+          detail="Start after everyone checks their role."
         />
         <Divider />
         <Row

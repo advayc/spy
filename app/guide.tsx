@@ -11,8 +11,8 @@ import { modeName, type Mode } from '@/lib/model';
 const instructions = {
   spy: [
     [
-      'Read your card in private',
-      'Everyone except the spies gets the same word. You might also get a character to play. Hide your card before passing the phone.',
+      'Tap your name',
+      'Look at your role in private. Everyone except the spies gets the same word. You may also get a character. Tap your name again anytime to check.',
     ],
     [
       'Ask someone a question',
@@ -25,8 +25,8 @@ const instructions = {
   ],
   range: [
     [
-      'Read your card in private',
-      'Most players get the same question. Spies only get a range of numbers. Hide your card before passing the phone.',
+      'Tap your name',
+      'Check your role in private. Most players see the same question. Spies only see a range. You can tap your name again anytime.',
     ],
     [
       'Say a number',
@@ -104,8 +104,8 @@ export default function Guide() {
           Prefer a secret vote?
         </Txt>
         <Txt color={t.muted}>
-          Tap “Vote privately” and pass the phone again. You can’t vote for yourself. The players with the
-          most votes are accused. Break any tie together.
+          Choose “Vote privately”, then tap your own name. Vote once each, in any order. You can’t vote for
+          yourself. The players with the most votes are accused. Break any tie together.
         </Txt>
         <Txt color={t.muted}>
           Private voting needs at least two non-spies. You can also skip the vote to reveal the cards without

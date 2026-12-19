@@ -164,7 +164,7 @@ function TimerPicker({ mode, close }: { mode: Mode; close: () => void }) {
       {minutes > 0 && (
         <Toggle
           title="Auto-start"
-          detail="Start timing when the last player hides their card."
+          detail="Start after everyone checks their role."
           value={auto}
           change={(autoStartTimer) => actions.settings({ autoStartTimer })}
         />

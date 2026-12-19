@@ -5,27 +5,57 @@ import { ink, useTheme } from '@/hooks/use-theme';
 import { ballotResult, type Round } from '@/lib/game';
 import { feedback } from '@/lib/feedback';
 import { Avatar } from './players';
+import { PlayerGrid } from './player-grid';
 import { Button, Caption, confirmAction, line, Panel, Screen, Txt } from './ui';
 
 export function Votes({ round }: { round: Round }) {
-  const { deal, phase, picks, turn, tally } = round;
+  const { deal, phase, picks, voterId, tally } = round;
   const { spies } = deal.options;
   const t = useTheme();
   const color = deal.mode === 'range' ? t.range : t.accent;
+  const voter = deal.players.find((p) => p.id === voterId);
   const privateVote = phase === 'ballot';
   const canVotePrivately = phase === 'vote' && deal.spyCount < deal.players.length - 1;
   const tie = phase === 'tie';
   const needed = deal.spyCount - picks.length;
   const { tied, fixed } = ballotResult(deal, tally);
   const count = deal.spyCount - (tie ? fixed.length : 0);
-  const title = privateVote
-    ? deal.players[turn].name + '’s vote'
+  const title = voter
+    ? voter.name + '’s vote'
     : tie
       ? 'Break the tie'
       : deal.spyCount === 1
         ? 'Who’s the spy?'
         : 'Who are the spies?';
   const instruction = count === 1 ? 'Choose one suspect.' : 'Choose ' + count + ' suspects.';
+  if (phase === 'voters') {
+    const cancel = () => actions.act({ type: 'backToTalk' });
+    return (
+      <Screen
+        centered
+        footer={
+          <Button
+            label="Cancel private vote"
+            kind="quiet"
+            onPress={() => {
+              if (round.voted.length) {
+                confirmAction(
+                  'Discard all votes?',
+                  'Return to discussion and start a fresh vote.',
+                  'Discard',
+                  cancel,
+                );
+              } else cancel();
+            }}
+          />
+        }
+      >
+        <Caption>Private vote</Caption>
+        <PlayerGrid round={round} />
+        <Txt color={t.muted}>Vote in any order. A checkmark means the vote is in.</Txt>
+      </Screen>
+    );
+  }
   if (phase === 'counted') {
     return (
       <Screen
@@ -94,7 +124,7 @@ export function Votes({ round }: { round: Round }) {
             </Pressable>
           )}
         </View>
-        <Txt accessibilityRole="header" weight="display" size={33}>
+        <Txt accessibilityRole="header" weight="display" size={privateVote && title.length > 23 ? 26 : 33}>
           {title}
         </Txt>
         <Txt color={t.muted}>
@@ -110,7 +140,7 @@ export function Votes({ round }: { round: Round }) {
       </View>
       <Panel style={{ paddingVertical: 10, paddingHorizontal: 12, gap: 4 }}>
         {deal.players.map((p, i) => {
-          if ((tie && !tied.includes(p.id)) || (privateVote && i === turn)) return null;
+          if ((tie && !tied.includes(p.id)) || (privateVote && p.id === voterId)) return null;
           const active = picks.includes(p.id);
           const disabled = !active && !needed && count > 1;
           return (

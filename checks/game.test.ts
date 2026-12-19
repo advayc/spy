@@ -13,7 +13,10 @@ import {
   type Mode,
 } from '@/lib/model';
 
-const decks = { spy: compileLibrary('spy', emptyLibrary()), range: compileLibrary('range', emptyLibrary()) };
+const decks = {
+  spy: compileLibrary('spy', emptyLibrary()),
+  range: compileLibrary('range', emptyLibrary()),
+};
 
 function setup(mode: Mode = 'spy', size = 4, spies: number | 'random' = 1) {
   return {
@@ -32,7 +35,9 @@ function run(initial: Round, ...actions: Action[]) {
 
 function voting(size: number, spies = 1) {
   let state = beginRound(dealCards(setup('spy', size, spies))!);
-  for (let i = 0; i < size; i++) state = run(state, { type: 'open' }, { type: 'pass', now: i });
+  for (const [i, player] of state.deal.players.entries()) {
+    state = run(state, { type: 'role', id: player.id }, { type: 'hideRole', now: i });
+  }
   return play(state, { type: 'vote', now: 4200 });
 }
 
@@ -148,21 +153,48 @@ test('cooldown falls back to the oldest card, including one-card decks, and 0 di
   );
 });
 
-test('only open cards advance, covering a private card stays on the same player, and discussion starts after the last card', () => {
-  let round = beginRound(dealCards(setup())!);
-  assert.equal(play(round, { type: 'pass', now: 0 }), round);
-  assert.equal(play(round, { type: 'vote', now: 0 }), round);
-  assert.equal(play(round, { type: 'skip' }), round);
-  for (let i = 0; i < round.deal.players.length; i++) {
-    round = run(round, { type: 'open' }, { type: 'cover' });
-    assert.equal(round.turn, i);
-    assert.equal(round.phase, 'handoff');
+for (const mode of ['spy', 'range'] as const) {
+  test(mode + ' roles reopen in any order without redealing, advancing, or restarting the clock', () => {
+    const deal = dealCards(setup(mode))!;
+    const [a, b, c, d] = deal.players.map((p) => p.id);
+    let round = beginRound(deal);
+    const check = (id: string, now: number) => {
+      round = play(round, { type: 'role', id });
+      assert.equal(round.roleId, id);
+      assert.equal(play(round, { type: 'vote', now }), round);
+      assert.equal(play(round, { type: 'role', id: a }), round);
+      round = play(round, { type: 'hideRole', now });
+      assert.equal(round.deal, deal);
+      assert.equal(round.roleId, null);
+      assert.equal(play(round, { type: 'hideRole', now }), round);
+    };
+    assert.equal(play(round, { type: 'role', id: 'missing' }), round);
+    round = run(round, { type: 'role', id: b }, { type: 'cover' });
+    assert.equal(round.roleId, null);
+    assert.deepEqual(round.seen, []);
+    for (const id of [d, d, a, c, a]) check(id, 1200);
+    assert.deepEqual(round.seen, [d, a, c]);
     assert.equal(round.clock.deadline, null);
-    round = run(round, { type: 'open' }, { type: 'pass', now: 80000 });
+    check(b, 80000);
+    assert.equal(round.clock.deadline, 380000);
+    check(d, 99000);
+    assert.equal(round.clock.deadline, 380000);
+    round = run(round, { type: 'vote', now: 100000 }, { type: 'backToTalk' });
+    check(c, 120000);
+    assert.equal(round.clock.remaining, 280000);
+    assert.equal(round.clock.deadline, null);
+    assert.equal(round.seen.length, 4);
+  });
+}
+
+test('a manual pause before everyone checks their role takes precedence over auto-start', () => {
+  let round = beginRound(dealCards(setup())!);
+  round = run(round, { type: 'timer', now: 500 }, { type: 'timer', now: 3200 });
+  for (const p of round.deal.players) {
+    round = run(round, { type: 'role', id: p.id }, { type: 'hideRole', now: 9500 });
   }
-  assert.equal(round.phase, 'discuss');
-  assert.equal(round.clock.deadline, 380000);
-  assert.equal(play(round, { type: 'open' }), round);
+  assert.equal(round.clock.deadline, null);
+  assert.equal(round.clock.remaining, 297300);
 });
 
 test('deadline clock works through suspension, manual start, pause, voting and extension', () => {
@@ -199,22 +231,30 @@ test('all and only spies must be picked to win, and replays reset the deal witho
   const next = beginRound(r.deal, success);
   assert.equal(next.number, 2);
   assert.equal(next.score.players, 1);
-  assert.equal(next.phase, 'handoff');
+  assert.equal(next.phase, 'discuss');
+  assert.equal(next.roleId, null);
+  assert.deepEqual(next.seen, []);
+  assert.deepEqual(next.voted, []);
   assert.equal(next.picks.length, 0);
 });
 
 test('private ballots reject self-votes, discard covered selections and reveal only after everyone votes', () => {
   let r = play(voting(3), { type: 'privateVote' });
   const [a, b] = r.deal.players;
-  for (const [i, p] of r.deal.players.entries()) {
-    assert.equal(r.phase, 'passVote');
+  for (const [i, p] of [...r.deal.players.entries()].reverse()) {
+    assert.equal(r.phase, 'voters');
     assert.deepEqual(r.picks, []);
-    r = play(r, { type: 'open' });
+    const ballot = { type: 'ballot' as const, id: p.id };
+    r = play(r, ballot);
+    assert.equal(r.voterId, p.id);
     assert.equal(play(r, { type: 'pick', id: p.id }), r);
     const pick = { type: 'pick' as const, id: i === 0 ? b.id : a.id };
     r = run(r, pick, { type: 'cover' });
     assert.deepEqual(r.picks, []);
-    r = run(r, { type: 'open' }, pick, { type: 'submit' });
+    assert.equal(r.voterId, null);
+    r = run(r, ballot, pick, { type: 'submit' });
+    assert.equal(play(r, ballot), r);
+    assert.equal(r.voterId, null);
   }
   assert.equal(r.phase, 'counted');
   assert.equal(r.tally[a.id], 2);
@@ -224,14 +264,14 @@ test('private ballots reject self-votes, discard covered selections and reveal o
 test('a tie for the last place keeps clear leaders and asks the table to decide only among tied suspects', () => {
   let r = play(voting(5, 2), { type: 'privateVote' });
   const [a, b, c, d, e] = r.deal.players.map((p) => p.id);
-  for (const [x, y] of [
-    [b, c],
-    [a, c],
-    [a, b],
-    [a, e],
-    [a, d],
+  for (const [id, x, y] of [
+    [a, b, c],
+    [b, a, c],
+    [c, a, b],
+    [d, a, e],
+    [e, a, d],
   ]) {
-    r = run(r, { type: 'open' }, { type: 'pick', id: x }, { type: 'pick', id: y }, { type: 'submit' });
+    r = run(r, { type: 'ballot', id }, { type: 'pick', id: x }, { type: 'pick', id: y }, { type: 'submit' });
   }
   assert.equal(r.phase, 'tie');
   assert.deepEqual(r.picks, [a]);
@@ -251,7 +291,7 @@ test('every supported table can resolve a full tie or use the group vote when ba
       } else {
         // Each player accuses the next group of neighbours. Everyone ends with the same tally.
         for (let i = 0; i < size; i++) {
-          round = play(round, { type: 'open' });
+          round = play(round, { type: 'ballot', id: players[i].id });
           for (let j = 1; j <= count; j++) {
             const id = players[(i + j) % size].id;
             round = play(round, { type: 'pick', id });

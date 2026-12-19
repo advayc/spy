@@ -239,13 +239,17 @@ test('writes are serialized and never include a private role, clock, ballot or q
   api.configure('range', { spies: 2 });
   assert.ok(api.start('range'));
   assert.ok(!api.start('range'));
-  api.act({ type: 'open' });
-  api.act({ type: 'pass', now: 10 });
+  api.act({ type: 'role', id: store.getState().profile.players[2].id });
+  api.act({ type: 'hideRole', now: 10 });
   assert.equal(writes.length, 1);
   resolvers.shift()!();
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(writes.length, 2);
-  assert.ok(!/isspy|currentQuestion|deadline|tally|players":\[\{[^}]*"spy"|rangePrompt/.test(writes[1]));
+  assert.ok(
+    !/isspy|currentQuestion|deadline|tally|roleId|voterId|seen|voted|players":\[\{[^}]*"spy"|rangePrompt/.test(
+      writes[1],
+    ),
+  );
   assert.equal(JSON.parse(writes[1]).options.range.spies, 2);
   assert.ok(writes[1].length < 2500);
   resolvers.shift()!();

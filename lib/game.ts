@@ -22,8 +22,12 @@ export interface Deal {
 export interface Round {
   deal: Deal;
   number: number;
-  phase: 'handoff' | 'card' | 'discuss' | 'vote' | 'passVote' | 'ballot' | 'tie' | 'counted' | 'results';
-  turn: number;
+  phase: 'discuss' | 'vote' | 'voters' | 'ballot' | 'tie' | 'counted' | 'results';
+  roleId: string | null;
+  seen: string[];
+  voterId: string | null;
+  voted: string[];
+  autoStartPending: boolean;
   clock: Clock;
   picks: string[];
   tally: Record<string, number>;
@@ -128,8 +132,12 @@ export function beginRound(deal: Deal, previous?: Round): Round {
   return {
     deal,
     number: (previous?.number ?? 0) + 1,
-    phase: 'handoff',
-    turn: 0,
+    phase: 'discuss',
+    roleId: null,
+    seen: [],
+    voterId: null,
+    voted: [],
+    autoStartPending: deal.autoStart && deal.options.minutes > 0,
     clock: makeClock(deal.options.minutes),
     picks: [],
     tally: {},
@@ -157,35 +165,45 @@ function finish(round: Round): Round {
 }
 
 export type Action =
-  | { type: 'open' | 'cover' | 'privateVote' | 'submit' | 'backToTalk' | 'skip' | 'reveal' }
-  | { type: 'pick'; id: string }
-  | { type: 'pass' | 'timer' | 'extraMinute' | 'vote'; now: number };
+  | { type: 'cover' | 'privateVote' | 'submit' | 'backToTalk' | 'skip' | 'reveal' }
+  | { type: 'role' | 'ballot' | 'pick'; id: string }
+  | { type: 'hideRole' | 'timer' | 'extraMinute' | 'vote'; now: number };
 
 export function play(round: Round, action: Action): Round {
-  const { phase, turn, deal, clock, picks, tally } = round;
+  const { phase, roleId, voterId, deal, clock, picks, tally } = round;
   const { players, spyCount } = deal;
+  // The grid never advances or deals a new card. Only an explicit close marks
+  // a role as seen. An app switch can interrupt someone before they've read it.
+  if (roleId !== null) {
+    if (action.type === 'cover') return { ...round, roleId: null };
+    if (action.type !== 'hideRole') return round;
+    const seen = round.seen.includes(roleId) ? round.seen : [...round.seen, roleId];
+    const start = round.autoStartPending && seen.length === players.length;
+    return {
+      ...round,
+      roleId: null,
+      seen,
+      autoStartPending: round.autoStartPending && !start,
+      clock: start ? startClock(clock, action.now) : clock,
+    };
+  }
   switch (action.type) {
-    case 'open':
-      if (phase === 'handoff') return { ...round, phase: 'card' };
-      if (phase === 'passVote') return { ...round, phase: 'ballot' };
+    case 'role':
+      if (phase === 'discuss' && players.some((p) => p.id === action.id))
+        return { ...round, roleId: action.id };
+      break;
+    case 'ballot':
+      if (phase === 'voters' && !round.voted.includes(action.id) && players.some((p) => p.id === action.id))
+        return { ...round, phase: 'ballot', voterId: action.id };
       break;
     case 'cover':
-      if (phase === 'card') return { ...round, phase: 'handoff' };
-      if (phase === 'ballot') return { ...round, phase: 'passVote', picks: [] };
+      if (phase === 'ballot') return { ...round, phase: 'voters', voterId: null, picks: [] };
       break;
-    case 'pass':
-      if (phase !== 'card') break;
-      if (turn + 1 < players.length) return { ...round, phase: 'handoff', turn: turn + 1 };
-      return {
-        ...round,
-        phase: 'discuss',
-        turn: 0,
-        clock: deal.autoStart ? startClock(clock, action.now) : clock,
-      };
     case 'timer':
       if (phase === 'discuss') {
         return {
           ...round,
+          autoStartPending: false,
           clock: clock.deadline == null ? startClock(clock, action.now) : pauseClock(clock, action.now),
         };
       }
@@ -197,17 +215,16 @@ export function play(round: Round, action: Action): Round {
       if (phase === 'discuss') return { ...round, phase: 'vote', clock: pauseClock(clock, action.now) };
       break;
     case 'backToTalk':
-      if (phase === 'vote' || phase === 'passVote' || phase === 'ballot') {
-        return { ...round, phase: 'discuss', turn: 0, picks: [], tally: {} };
+      if (phase === 'vote' || phase === 'voters' || phase === 'ballot') {
+        return { ...round, phase: 'discuss', voterId: null, voted: [], picks: [], tally: {} };
       }
       break;
     case 'privateVote':
-      if (phase === 'vote' && spyCount < players.length - 1)
-        return { ...round, phase: 'passVote', picks: [] };
+      if (phase === 'vote' && spyCount < players.length - 1) return { ...round, phase: 'voters', picks: [] };
       break;
     case 'pick': {
       if (!['vote', 'ballot', 'tie'].includes(phase) || !players.some((p) => p.id === action.id)) break;
-      if (phase === 'ballot' && players[turn].id === action.id) break;
+      if (phase === 'ballot' && voterId === action.id) break;
       const tie = phase === 'tie' ? ballotResult(deal, tally) : undefined;
       if (tie && !tie.tied.includes(action.id)) break;
       if (picks.includes(action.id)) return { ...round, picks: picks.filter((id) => id !== action.id) };
@@ -219,16 +236,19 @@ export function play(round: Round, action: Action): Round {
     case 'submit': {
       if (picks.length !== spyCount) break;
       if (phase === 'vote' || phase === 'tie') return finish(round);
-      if (phase !== 'ballot') break;
+      if (phase !== 'ballot' || voterId === null) break;
       const counts = { ...tally };
       for (const id of picks) counts[id] = (counts[id] ?? 0) + 1;
-      if (turn + 1 < players.length) {
-        return { ...round, phase: 'passVote', turn: turn + 1, picks: [], tally: counts };
+      const voted = [...round.voted, voterId];
+      if (voted.length < players.length) {
+        return { ...round, phase: 'voters', voterId: null, voted, picks: [], tally: counts };
       }
       const { fixed, tied, needsTieBreak } = ballotResult(deal, counts);
       return {
         ...round,
         phase: needsTieBreak ? 'tie' : 'counted',
+        voterId: null,
+        voted,
         tally: counts,
         picks: needsTieBreak ? fixed : [...fixed, ...tied],
       };

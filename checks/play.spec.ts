@@ -19,27 +19,79 @@ async function reveal(page: Page, count: number) {
   const spies = [];
   for (let i = 1; i <= count; i++) {
     const name = 'Player ' + i;
-    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
     await expect(text(page, 'You’re the spy')).toHaveCount(0);
-    await tap(page, 'Reveal my card');
-    const hide = i < count ? 'Hide & pass' : 'Hide & discuss';
-    await expect(button(page, hide)).toBeVisible();
+    await tap(page, 'View role for ' + name);
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
+    await expect(button(page, 'Hide role')).toBeVisible();
     const clue = page.getByText(/^(You’re the spy|Secret word|Your question)$/i);
     await expect(clue).toBeVisible();
     if ((await clue.textContent()) === 'You’re the spy') spies.push(name);
-    await tap(page, hide);
+    await tap(page, 'Hide role');
   }
   return spies;
 }
+
+for (const mode of ['Guess the Spy', 'Range Game']) {
+  test(mode + ' keeps every role a tap away, even after the timer starts', async ({ page }) => {
+    await tap(page, 'Play ' + mode);
+    await tap(page, 'Add 3 guests');
+    await tap(page, 'Deal cards');
+    const open = async (index: number) => {
+      await tap(page, 'View role for Player ' + index);
+      await expect(button(page, 'Hide role')).toBeVisible();
+      return page.getByRole('button', { name: /Secret word|You’re the spy|Your question/i }).innerText();
+    };
+    await expect(page.getByRole('button', { name: /^View role for/ })).toHaveCount(3);
+    const original = await open(3);
+    await tap(page, 'Close');
+    expect(await open(3)).toBe(original);
+    await tap(page, 'Hide role');
+    await expect(text(page, '1/3 seen')).toBeVisible();
+    await open(1);
+    await tap(page, 'Hide role');
+    await expect(button(page, 'Start timer')).toBeVisible();
+    await open(2);
+    await tap(page, 'Hide role');
+    await expect(button(page, 'Pause')).toBeVisible();
+    expect(await open(3)).toBe(original);
+    await tap(page, 'Hide role');
+    await tap(page, 'Vote');
+    await tap(page, 'Keep discussing');
+    expect(await open(3)).toBe(original);
+    await tap(page, 'Hide role');
+    await expect(text(page, '3/3 seen')).toBeVisible();
+    await expect(button(page, 'Resume')).toBeVisible();
+  });
+}
+
+test('a double tap on Hide role cannot open voting or reveal another role', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await tap(page, 'Play Guess the Spy');
+  await tap(page, 'Add 3 guests');
+  await tap(page, 'Deal cards');
+  await tap(page, 'View role for Player 2');
+  const target = await button(page, 'Hide role').boundingBox();
+  if (!target) throw new Error('Missing Hide role button');
+  const touch = () => page.touchscreen.tap(target.x + target.width / 2, target.y + target.height / 2);
+  // Tap the physical location again after the sheet has disappeared.
+  await touch();
+  await expect(button(page, 'Hide role')).toHaveCount(0);
+  await touch();
+  await expect(text(page, '1/3 seen')).toBeVisible();
+  await expect(button(page, 'Hide role')).toHaveCount(0);
+  await tap(page, 'View role for Player 2');
+  await expect(button(page, 'Hide role')).toBeVisible();
+});
 
 test('guest game, covered secret, timer, correct vote, rematch and exit', async ({ page }) => {
   await tap(page, 'Play Guess the Spy');
   await tap(page, 'Add 3 guests');
   await tap(page, 'Deal cards');
-  await tap(page, 'Reveal my card');
-  await expect(button(page, 'Hide & pass')).toBeVisible();
+  await tap(page, 'View role for Player 3');
+  await expect(button(page, 'Hide role')).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-  await expect(button(page, 'Reveal my card')).toBeVisible();
+  await expect(button(page, 'Hide role')).toHaveCount(0);
+  await expect(text(page, '0/3 seen')).toBeVisible();
   const spies = await reveal(page, 3);
   expect(spies).toHaveLength(1);
   await tap(page, 'Pause');
@@ -53,7 +105,7 @@ test('guest game, covered secret, timer, correct vote, rematch and exit', async 
   await expect(text(page, 'Players win!')).toBeVisible();
   await tap(page, 'Play again');
   await expect(text(page, 'Round 2')).toBeVisible();
-  await expect(button(page, 'Reveal my card')).toBeVisible();
+  await expect(text(page, '0/3 seen')).toBeVisible();
   confirm(page);
   await tap(page, 'End round');
   await expect(button(page, 'Deal cards')).toBeVisible();
@@ -75,18 +127,19 @@ test('range question, untimed play, private vote and a three-way tie', async ({ 
   await tap(page, 'Hide question');
   await tap(page, 'Vote');
   await tap(page, 'Vote privately');
-  for (const i of [1, 2, 3]) {
-    await tap(page, 'Open my ballot');
+  for (const i of [2, 3, 1]) {
+    await tap(page, 'Vote as Player ' + i);
     await expect(checkbox(page, 'Player ' + i)).toHaveCount(0);
     const suspect = 'Player ' + ((i % 3) + 1);
     await checkbox(page, suspect).click();
     if (i === 2) {
       await tap(page, 'Hide ballot');
-      await tap(page, 'Open my ballot');
+      await tap(page, 'Vote as Player ' + i);
       await expect(button(page, 'Cast vote')).toBeDisabled();
       await checkbox(page, suspect).click();
     }
     await tap(page, 'Cast vote');
+    if (i !== 1) await expect(button(page, 'Vote as Player ' + i)).toBeDisabled();
   }
   await expect(text(page, 'Break the tie')).toBeVisible();
   await checkbox(page, spies[0]).click();
@@ -110,7 +163,7 @@ test('names, groups, last typed player, and restart with roles cleared', async (
   await expect(button(page, 'Add player')).toBeDisabled();
   await field.fill('Lee');
   await tap(page, 'Add player & deal');
-  await tap(page, 'Reveal my card');
+  await tap(page, 'View role for Lee');
   await page.reload();
   await expect(text(page, 'No active round')).toBeVisible();
   await tap(page, 'Set up Guess the Spy');
@@ -126,6 +179,29 @@ test('names, groups, last typed player, and restart with roles cleared', async (
   await page.getByLabel('Player name', { exact: true }).fill('Alec');
   await tap(page, 'Save name');
   await expect(button(page, 'Edit Alec')).toBeVisible();
+});
+
+test('a long name fits the player grid and role sheet on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await tap(page, 'Play Guess the Spy');
+  const name = 'W'.repeat(32);
+  await page.getByPlaceholder('Enter a name').fill(name);
+  await tap(page, 'Add player');
+  await tap(page, 'Add 2 guests');
+  const chip = button(page, 'Edit ' + name);
+  await expect(chip).toBeVisible();
+  expect(await chip.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await tap(page, 'Deal cards');
+  const tile = button(page, 'View role for ' + name);
+  await expect(tile).toBeVisible();
+  expect(await tile.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await tile.click();
+  const heading = page.getByRole('heading', { name, exact: true });
+  await expect(heading).toBeVisible();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  expect(await heading.evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  await tap(page, 'Hide role');
+  await expect(button(page, 'View role for Player 1')).toBeVisible();
 });
 
 test('create, edit, search and play a custom category', async ({ page }) => {
@@ -203,7 +279,7 @@ test('small phone keeps the range question reachable, even after time runs out',
   await expect(page.getByRole('timer')).toHaveText('1:00');
   await tap(page, 'Vote');
   await tap(page, 'Vote privately');
-  await tap(page, 'Open my ballot');
+  await tap(page, 'Vote as Player 1');
   await checkbox(page, 'Player 2').click();
   await tap(page, 'Cast vote');
   confirm(page);
@@ -259,11 +335,11 @@ test('a v1 install upgrades across both games and never restores an active deal'
   await tap(page, 'Our school');
   await expect(page.getByRole('switch', { name: 'Character roles' })).toHaveCount(0);
   await tap(page, 'Deal cards');
-  await tap(page, 'Reveal my card');
-  await expect(button(page, 'Hide & pass')).toBeVisible();
+  await tap(page, 'View role for Ada');
+  await expect(button(page, 'Hide role')).toBeVisible();
   await page.getByText(/^(Secret word|You’re the spy)$/i).click();
-  await expect(text(page, 'Pass the phone to')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Ada', exact: true })).toBeVisible();
+  await expect(text(page, '1/3 seen')).toBeVisible();
+  await expect(button(page, 'View role for Ada')).toBeEnabled();
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('spy-profile-v2')!));
   expect(saved.round).toBeUndefined();
   expect(saved.groups[0].players[0]).toEqual({ id: 'a', name: 'Mel' });
