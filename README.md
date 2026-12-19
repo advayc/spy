@@ -1,20 +1,23 @@
 # Spy
 
-A pass-and-play party game for 3–15 people on one phone or tablet. Everyone reads a private card, compares clues and votes. All game content is bundled with the app. A round works offline.
+A party game for 3–15 people on one phone or tablet. Tap your name to check your role, compare clues and vote. Both games work offline.
 
 <p>
   <img src="assets/demos/v2/home.png" width="24%" alt="Spy home with both games in Ocean Blue" />
   <img src="assets/demos/v2/setup.png" width="24%" alt="Player list and category, spy and timer controls" />
-  <img src="assets/demos/v2/handoff.png" width="24%" alt="A covered card ready to pass to the next player" />
-  <img src="assets/demos/v2/discussion.png" width="24%" alt="The round’s discussion timer" />
+  <img src="assets/demos/v2/players.png" width="24%" alt="The player grid and discussion timer" />
+  <img src="assets/demos/v2/role.png" width="24%" alt="One player’s role opened from the grid" />
 </p>
+
+[Watch a six-player round in the web preview](assets/demos/v2/role-checks.mp4) · 20 seconds
 
 ## Game night
 
 - **Guess the Spy** gives everyone except the spies a secret word. Ask each other questions without saying the word. Optional characters give you a part to play.
 - **Range Game** gives most players a question. Spies only get a range of numbers. Say one number each, show the question, then decide whose answer sounds like a guess.
 - Add names, load a saved group or start with guests. Pick a category or shuffle all of them. A round can have one or more spies and always leaves at least one non-spy.
-- Vote together or pass the phone for private ballots. Break ties as a group. Catch every spy to score for the players. Any escaped spy scores for the spies. **Play again** keeps the score. Revealing without a vote skips scoring.
+- Tap your name in the grid to see your role. Tap the card or **Hide role** to go back. Checked names can still be opened, even while the clock runs. Auto-start waits for everyone to check once. You can also start, pause or extend the timer yourself.
+- Vote together or choose **Vote privately**. Pick your name and submit one ballot, in any order. Break ties as a group. Catch every spy to score for the players. Any escaped spy scores for the spies. **Play again** keeps the score. Revealing without a vote skips scoring.
 - Search the topic library, add your own words and questions, or hide a category. Restoring one built-in category keeps your personal cards. Resetting both libraries also removes your custom content.
 
 [Original iPhone screenshots](assets/demos/iphone/) · [Original iPad screenshots](assets/demos/ipad/) · [Original demo video](assets/demos/demo.mp4)
@@ -44,7 +47,7 @@ npm run test:ui
 
 - `npm run check` runs TypeScript, ESLint and the game and storage tests.
 - `npm run test:ui` exports the production website, serves it on port 8099 and plays both games with Chromium and WebKit. Playwright stops the server afterward.
-- [Verify Spy](.github/workflows/verify.yml) builds the Release app once for arm64. Separate iPhone and iPad runners use [Xcode’s build and test commands](https://developer.apple.com/library/archive/technotes/tn2339/_index.html) to run [the same UI test](checks/ios/SpyUITests.swift) on that build. The jobs need no Apple developer account. With Actions enabled, they run on non-main branch pushes, external pull requests and manual dispatch. The workflow saves the zipped app, screenshots and an iPhone recording.
+- [Verify Spy](.github/workflows/verify.yml) builds the Release app once for arm64. Separate iPhone and iPad runners use [Xcode’s build and test commands](https://developer.apple.com/library/archive/technotes/tn2339/_index.html) to run [the same UI test](checks/ios/SpyUITests.swift) on that build. It exercises both games, out-of-order role checks, double taps, app switching, voting and restarts. The jobs need no Apple developer account. With Actions enabled, they run on non-main branch pushes, external pull requests and manual dispatch. The workflow saves the zipped app, screenshots and an iPhone recording.
 - To run the UI test locally, generate the iOS workspace with `npx expo prebuild --platform ios`, then run `ruby checks/ios/configure.rb` with the `xcodeproj` gem available. Open `ios/Spy.xcworkspace`, select the **SpyUITests** scheme and a clean simulator, then run **Product → Test**.
 
 ## Saved data
