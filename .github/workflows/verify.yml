@@ -1,0 +1,95 @@
+name: Verify Spy
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx expo install --check
+      - run: npm run check
+
+  simulator:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: macos-26
+    timeout-minutes: 55
+    env:
+      COCOAPODS_DISABLE_STATS: 'true'
+      EXPO_NO_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install dependencies
+        run: |
+          xcodebuild -version
+          npm ci
+      - name: Generate the iOS project
+        run: |
+          npx expo prebuild --platform ios --no-install
+          pod install --project-directory=ios
+          if ! ruby -rxcodeproj -e '' 2>/dev/null; then
+            export GEM_PATH="$(brew --prefix cocoapods)/libexec:$(gem env gempath)"
+          fi
+          ruby checks/ios/configure.rb
+      - name: Select a simulator
+        run: |
+          device=$(xcrun simctl list devices available --json | jq -er '
+            [.devices | to_entries[] | select(.key | contains("iOS")) |
+              .value[] | select(.name | startswith("iPhone"))] |
+              (map(select(.name == "iPhone 17 Pro"))[0] // .[0]).udid')
+          echo "DEVICE_ID=$device" >> "$GITHUB_ENV"
+      - name: Compile the release app and tests without a signing account
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -workspace ios/Spy.xcworkspace -scheme SpyUITests \
+            -configuration Release -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath "$RUNNER_TEMP/Build" -jobs 3 -quiet 2>&1 | tee "$RUNNER_TEMP/build.log"
+          ditto -c -k --keepParent "$RUNNER_TEMP/Build/Build/Products/Release-iphonesimulator/Spy.app" "$RUNNER_TEMP/Spy-Simulator.zip"
+      - name: Play both games on iOS
+        run: |
+          xcodebuild test-without-building -workspace ios/Spy.xcworkspace -scheme SpyUITests \
+            -configuration Release -destination "platform=iOS Simulator,id=$DEVICE_ID" \
+            -derivedDataPath "$RUNNER_TEMP/Build" -parallel-testing-enabled NO \
+            -resultBundlePath "$RUNNER_TEMP/Spy.xcresult"
+      - name: Export test screenshots
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/Spy.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Spy.xcresult" --output-path "$RUNNER_TEMP/screenshots"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Spy-Simulator
+          path: |
+            ${{ runner.temp }}/Spy-Simulator.zip
+            ${{ runner.temp }}/screenshots/
+            ${{ runner.temp }}/build.log
+          retention-days: 7
+          if-no-files-found: ignore
