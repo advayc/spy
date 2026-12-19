@@ -35,7 +35,7 @@ jobs:
   simulator:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: macos-26
-    timeout-minutes: 65
+    timeout-minutes: 45
     env:
       COCOAPODS_DISABLE_STATS: 'true'
       EXPO_NO_TELEMETRY: '1'
@@ -59,62 +59,98 @@ jobs:
             export GEM_PATH="$(brew --prefix cocoapods)/libexec:$(gem env gempath)"
           fi
           ruby checks/ios/configure.rb
-      - name: Select iPhone and iPad simulators
-        run: |
-          xcrun simctl list devices available --json > "$RUNNER_TEMP/devices.json"
-          select_simulator() {
-            jq -er --arg family "$1" --arg preferred "$2" '
-              [.devices | to_entries[] | select(.key | contains("iOS")) |
-                .value[] | select(.name | startswith($family))] |
-                (map(select(.name | startswith($preferred)))[0] // .[0]).udid' "$RUNNER_TEMP/devices.json"
-          }
-          device=$(select_simulator iPhone 'iPhone 17 Pro')
-          tablet=$(select_simulator iPad 'iPad Pro 11')
-          echo "DEVICE_ID=$device" >> "$GITHUB_ENV"
-          echo "TABLET_ID=$tablet" >> "$GITHUB_ENV"
       - name: Compile the release app and tests without a signing account
         run: |
           set -o pipefail
+          device=$(xcrun simctl list devices available --json | jq -er '
+            [.devices | to_entries[] | select(.key | contains("iOS")) |
+              .value[] | select(.name | startswith("iPhone"))] |
+              (map(select(.name == "iPhone 17 Pro"))[0] // .[0]).udid')
           xcodebuild build-for-testing -workspace ios/Spy.xcworkspace -scheme SpyUITests \
-            -configuration Release -destination "platform=iOS Simulator,arch=arm64,id=$DEVICE_ID" \
+            -configuration Release -destination "platform=iOS Simulator,arch=arm64,id=$device" \
             -derivedDataPath "$RUNNER_TEMP/Build" -jobs 3 ONLY_ACTIVE_ARCH=YES -quiet 2>&1 | tee "$RUNNER_TEMP/build.log"
-          ditto -c -k --keepParent "$RUNNER_TEMP/Build/Build/Products/Release-iphonesimulator/Spy.app" "$RUNNER_TEMP/Spy-Simulator.zip"
-      - name: Play both games on iPhone
-        timeout-minutes: 18
+
+      - name: Package the simulator app and UI test runner
         run: |
-          xcrun simctl bootstatus "$DEVICE_ID" -b
-          xcrun simctl io "$DEVICE_ID" recordVideo --codec=h264 "$RUNNER_TEMP/Spy-iPhone.mp4" &
-          recorder=$!
-          trap 'kill -INT "$recorder" 2>/dev/null || true; wait "$recorder" || true' EXIT
-          xcodebuild test-without-building -workspace ios/Spy.xcworkspace -scheme SpyUITests \
-            -configuration Release -destination "platform=iOS Simulator,arch=arm64,id=$DEVICE_ID" \
-            -derivedDataPath "$RUNNER_TEMP/Build" -parallel-testing-enabled NO \
-            -resultBundlePath "$RUNNER_TEMP/iPhone.xcresult"
-      - name: Play both games on iPad
-        timeout-minutes: 18
-        run: |
-          xcrun simctl shutdown "$DEVICE_ID" || true
-          xcodebuild test-without-building -workspace ios/Spy.xcworkspace -scheme SpyUITests \
-            -configuration Release -destination "platform=iOS Simulator,arch=arm64,id=$TABLET_ID" \
-            -derivedDataPath "$RUNNER_TEMP/Build" -parallel-testing-enabled NO \
-            -resultBundlePath "$RUNNER_TEMP/iPad.xcresult"
-      - name: Export test screenshots
-        if: always()
-        run: |
-          mkdir -p "$RUNNER_TEMP/screenshots"
-          for family in iPhone iPad; do
-            if [ -d "$RUNNER_TEMP/$family.xcresult" ]; then
-              xcrun xcresulttool export attachments --path "$RUNNER_TEMP/$family.xcresult" --output-path "$RUNNER_TEMP/screenshots/$family"
-            fi
-          done
+          cd "$RUNNER_TEMP/Build/Build/Products"
+          ditto -c -k --keepParent Release-iphonesimulator/Spy.app "$RUNNER_TEMP/Spy-Simulator.zip"
+          tar -czf "$RUNNER_TEMP/Spy-Tests.tar.gz" ./*.xctestrun Release-iphonesimulator/*-Runner.app
+
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: Spy-Simulator
           path: |
             ${{ runner.temp }}/Spy-Simulator.zip
+            ${{ runner.temp }}/Spy-Tests.tar.gz
+            ${{ runner.temp }}/build.log
+          retention-days: 7
+          if-no-files-found: ignore
+
+  play:
+    needs: simulator
+    runs-on: macos-26
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - family: iPhone
+            model: iPhone 17 Pro
+          - family: iPad
+            model: iPad Pro 11
+    name: Play on ${{ matrix.family }}
+    env:
+      FAMILY: ${{ matrix.family }}
+      MODEL: ${{ matrix.model }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Spy-Simulator
+          path: ${{ runner.temp }}/packages
+
+      - name: Prepare a clean simulator with the tested app
+        run: |
+          set -o pipefail
+          device=$(xcrun simctl list devices available --json | jq -er --arg family "$FAMILY" --arg model "$MODEL" '
+            [.devices | to_entries[] | select(.key | contains("iOS")) |
+              .value[] | select(.name | startswith($family))] |
+              (map(select(.name | startswith($model)))[0] // .[0]).udid')
+          echo "DEVICE_ID=$device" >> "$GITHUB_ENV"
+          products="$RUNNER_TEMP/Build/Build/Products"
+          mkdir -p "$products/Release-iphonesimulator"
+          cd "$products"
+          tar -xzf "$RUNNER_TEMP/packages/Spy-Tests.tar.gz"
+          ditto -x -k "$RUNNER_TEMP/packages/Spy-Simulator.zip" Release-iphonesimulator
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" Release-iphonesimulator/Spy.app
+          xcrun simctl launch "$device" com.hackclub.spy
+
+      - name: Play both games
+        run: |
+          cd "$RUNNER_TEMP/Build/Build/Products"
+          if [ "$FAMILY" = iPhone ]; then
+            xcrun simctl io "$DEVICE_ID" recordVideo --codec=h264 "$RUNNER_TEMP/Spy-iPhone.mp4" &
+            recorder=$!
+            trap 'kill -INT "$recorder" 2>/dev/null || true; wait "$recorder" || true' EXIT
+          fi
+          xcodebuild test-without-building -xctestrun ./*.xctestrun \
+            -destination "platform=iOS Simulator,arch=arm64,id=$DEVICE_ID" \
+            -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/Spy.xcresult"
+
+      - name: Export test screenshots
+        if: always()
+        run: |
+          if [ -d "$RUNNER_TEMP/Spy.xcresult" ]; then
+            mkdir -p "$RUNNER_TEMP/screenshots"
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/Spy.xcresult" --output-path "$RUNNER_TEMP/screenshots/$FAMILY"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: Spy-${{ matrix.family }}
+          path: |
             ${{ runner.temp }}/Spy-iPhone.mp4
             ${{ runner.temp }}/screenshots/
-            ${{ runner.temp }}/build.log
           retention-days: 7
           if-no-files-found: ignore
